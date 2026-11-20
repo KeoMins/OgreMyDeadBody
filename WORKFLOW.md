@@ -1,156 +1,314 @@
 # Team Workflow: Ogre My Dead Body
 
-How we work in the same Unity project without breaking each other's work.
+Read this before you start working. It explains which files you're allowed to edit, how Git branches work, and how everyone's work gets combined into one game.
 
-## The core idea
+---
 
-Unity breaks in Git when two people edit **the same file**, especially scenes and prefabs, which can't be merged by hand. So we avoid it by design:
+## 1. The 8 rules (if you remember nothing else)
 
-1. **Everyone owns their own folders.** Nobody edits another person's files without asking.
-2. **Everyone builds in their own sandbox scene.** Only one person edits the main scene.
-3. **We hand work to each other as prefabs**, not by editing each other's scenes.
-4. **We merge small and often**, so branches never drift far from `main`.
+1. **Only edit files in your own folders and your own sandbox scene.** (See Section 3.)
+2. **Never commit directly to `main`.** Always work on a branch. (See Section 4.)
+3. **Only Keo edits the level scenes.** Everyone else hands their work over as prefabs.
+4. **Ask the group before changing anything shared:** `Scripts/Shared`, `ProjectSettings`, `Packages`, tags/layers, URP settings, or importing an asset pack.
+5. **Save in Unity before committing:** `Cmd+S` and File → Save Project.
+6. **Run `git status` before every commit** and make sure you only changed your own files.
+7. **Move, rename, and delete files only inside Unity**, never in Finder (otherwise `.meta` files break).
+8. **Everyone uses the same Unity version: `FILL IN`.** If Unity asks to upgrade the project, click No.
 
-## Ownership
+---
 
-| Person | Role | Owns (folders under `Assets/_Project/`) | Sandbox scene |
-|---|---|---|---|
-| Aarav | Player & Combat | `Scripts/Player`, `Prefabs/Player`, `Animations/Player` | `Sandbox_Aarav` |
-| Keo | Level & Lighting | `Scripts/Level`, `Prefabs/Level`, `Art/Environment`, **all `Scenes/Levels/` scenes** | `Sandbox_Keo` |
-| Mikai | Enemies & Boss | `Scripts/Enemies`, `Prefabs/Enemies`, `Animations/Enemies` | `Sandbox_Mikai` |
-| Chris | Puzzle, UI & Flow | `Scripts/Puzzle`, `Scripts/UI`, `Scripts/Managers`, `Prefabs/UI`, `Prefabs/Puzzle`, `Audio`, `Scenes/MainMenu` | `Sandbox_Chris` |
-
-**Shared files** (`Scripts/Shared`, `ProjectSettings/`, `Packages/`) can be changed by anyone, but only through a pull request that everyone is told about.
-
-## Folder structure
+## 2. Project structure (and who owns what)
 
 ```
-Assets/
-  _Project/
-    Scripts/
-      Player/        (Aarav)
-      Level/         (Keo)
-      Enemies/       (Mikai)
-      Puzzle/        (Chris)
-      UI/            (Chris)
-      Managers/      (Chris)
-      Shared/        (everyone, via PR)
-    Prefabs/
-      Player/ Level/ Enemies/ Puzzle/ UI/
-    Scenes/
-      MainMenu.unity        (Chris only)
-      Levels/               (Keo only)
-        01_WakeUpCave.unity
-        02_MobRoom.unity
-        03_PuzzleRoom.unity
-        04_BossArena.unity  (starts with the tunnel where the flashlight dies)
-      Sandbox_Aarav.unity
-      Sandbox_Keo.unity
-      Sandbox_Mikai.unity
-      Sandbox_Chris.unity
-    Art/ Animations/ Audio/ Materials/   (each with a subfolder per owner)
-  ThirdParty/          (downloaded packs; don't edit them, copy what you need into _Project)
+OgreMyDeadBody/                    ← repo root
+  README.md                        (anyone, via PR)
+  WORKFLOW.md                      (anyone, via PR)
+  .gitignore / .gitattributes      (don't touch)
+  Assets/
+    _Project/                      ← all OUR work goes in here
+      Scripts/
+        Player/                    Aarav
+        Level/                     Keo
+        Enemies/                   Mikai
+        Puzzle/                    Chris
+        UI/                        Chris
+        Managers/                  Chris
+        Shared/                    ⚠ shared, ask the group first (Health.cs, Gate.cs)
+      Prefabs/
+        Player/                    Aarav
+        Level/                     Keo
+        Enemies/                   Mikai
+        Puzzle/                    Chris
+        UI/                        Chris
+      Art/
+        Player/                    Aarav
+        Environment/               Keo
+        Enemies/                   Mikai
+        UI/                        Chris
+      Materials/
+        Player/                    Aarav
+        Environment/               Keo
+        Enemies/                   Mikai
+      Animations/
+        Player/                    Aarav
+        Enemies/                   Mikai
+      Audio/                       Chris
+      Scenes/
+        MainMenu.unity             Chris
+        Levels/                    Keo ONLY
+          01_WakeUpCave.unity
+          02_MobRoom.unity
+          03_PuzzleRoom.unity
+          04_BossArena.unity
+        Sandbox_Aarav.unity        Aarav
+        Sandbox_Keo.unity          Keo
+        Sandbox_Mikai.unity        Mikai
+        Sandbox_Chris.unity        Chris
+    ThirdParty/                    ⚠ downloaded asset packs, ask before importing
+    Settings/                      ⚠ URP render settings, ask first
+  Packages/                        ⚠ ask first
+  ProjectSettings/                 ⚠ ask first (tags, layers, input, physics, quality)
+  Library/ Temp/ Logs/ UserSettings/   ✖ generated by Unity, never in Git
 ```
 
-## Shared agreements ("contracts")
+---
 
-Agree on these on day one, push them first (branch `shared/core-scripts`), and don't change them without telling the group:
+## 3. What each person can and can't edit
 
-- **Tags:** `Player`, `Enemy`, `Boss`, `Interactable`
-- **Layers:** `Player`, `Enemy`, `Ground`, `Interactable`. **One person adds all layers and tags** (they live in `ProjectSettings/TagManager.asset`, which conflicts easily).
-- **`Health.cs`** (Shared): `maxHealth`, `currentHealth`, `TakeDamage(int amount)`, `Heal(int amount)`, and an `OnDeath` event and `OnHealthChanged` event. The player, mobs, and the boss all use it.
-- **`Gate.cs`** (Shared): `Open()` and `Close()`.
-- **Player, enemies, and the boss all take damage through `Health.TakeDamage()`.** Aarav's sword calls it on enemies; Mikai's enemies call it on the player; Chris's HUD listens to `OnHealthChanged`.
+**Every file you create in your folder also gets a `.meta` file.** That's normal, and it always gets committed together with the file.
 
-## How features get into the game
+### Aarav – Player & Combat
+- ✅ **Can edit:** `Scripts/Player`, `Prefabs/Player`, `Art/Player`, `Materials/Player`, `Animations/Player`, `Sandbox_Aarav`
+- 👀 **Can use but not edit:** anyone's prefabs (drag them into `Sandbox_Aarav` to test)
+- ❌ **Don't edit:** level scenes, `MainMenu`, other people's folders and sandboxes
+- **Delivers:** the `Player` prefab (capsule, camera, controller, sword, flashlight, `Health`)
 
-Each area of the cave is its own scene. Walking through an area's exit fades to black, loads the next scene, and fades back in. Only Keo edits the level scenes. Everyone else delivers **prefabs**:
+### Keo – Level Design & Lighting
+- ✅ **Can edit:** `Scripts/Level`, `Prefabs/Level`, `Art/Environment`, `Materials/Environment`, **all scenes in `Scenes/Levels/`**, `Sandbox_Keo`
+- 👀 **Can use but not edit:** everyone's prefabs, placed into the level scenes
+- ❌ **Don't edit:** other people's prefabs, scripts, or sandboxes, `MainMenu`
+- **Delivers:** the four level scenes, rooms, gates, lighting, and scripted events (flashlight dies, gates open, exit opens)
 
-| Who | Delivers | Keo does |
+### Mikai – Enemies & Boss
+- ✅ **Can edit:** `Scripts/Enemies`, `Prefabs/Enemies`, `Art/Enemies`, `Materials/Enemies`, `Animations/Enemies`, `Sandbox_Mikai`
+- 👀 **Can use but not edit:** anyone's prefabs (especially Aarav's `Player`, to test enemies chasing and hitting it)
+- ❌ **Don't edit:** level scenes, `MainMenu`, other people's folders and sandboxes
+- **Delivers:** `Mob` prefab(s) and the `Ogre` prefab, plus the camera shake script
+
+### Chris – Puzzle, UI & Game Flow
+- ✅ **Can edit:** `Scripts/Puzzle`, `Scripts/UI`, `Scripts/Managers`, `Prefabs/Puzzle`, `Prefabs/UI`, `Art/UI`, `Audio`, `MainMenu`, `Sandbox_Chris`
+- 👀 **Can use but not edit:** anyone's prefabs
+- ❌ **Don't edit:** level scenes, other people's folders and sandboxes
+- **Delivers:** `GameManager` prefab (fade transitions, saved player stats, respawn), `SceneExit` trigger, HUD, pause menu, main menu, `Puzzle` prefab, sound effects
+
+### Shared (⚠ ask the group in the chat first, then change it in its own small PR)
+- `Scripts/Shared/` (`Health.cs`, `Gate.cs`)
+- `ProjectSettings/` (tags, layers, input actions, physics, quality settings)
+- `Packages/` (installing or removing a package)
+- `Assets/Settings/` (URP settings)
+- `Assets/ThirdParty/` (importing a new asset pack; say which one so two people don't import the same pack)
+- `README.md`, `WORKFLOW.md`
+
+### Never touch
+- `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `.gitignore`, `.gitattributes`
+
+### If you need something from someone else's area
+- **You want to test with it:** drag their prefab into *your* sandbox. Using it there doesn't change their file.
+- **You need it changed:** ask the owner in the chat.
+- **You need your own version:** duplicate it (`Cmd+D`) and move the copy into your own folder.
+- **Never click Overrides → Apply All on someone else's prefab.** That writes your changes into their file.
+
+### If `git status` shows a file you didn't mean to change
+Unity sometimes changes files on its own (like `ProjectSettings` or a scene you only opened). Undo it with:
+```
+git restore path/to/that/file
+```
+
+---
+
+## 4. How Git branches work
+
+### What a branch is
+A branch is **your own copy of the project to work on**. Changes you make on your branch don't affect anyone else until you merge them back into `main`.
+
+- **`main`** is the official version of the game. It must always open and play without errors. This is what we demo and turn in.
+- **Feature branches** are temporary copies where you build one thing (e.g. sword combat). When it works, you merge it into `main` and delete the branch.
+
+```
+main:     ●────────●──────────●──────────●──────►  (always works)
+           \      ↗ \        ↗
+ player/    ●──●──●  \      /
+ movement             \    /
+ enemies/              ●──●
+ basic-mob
+```
+Each `●` is a commit (a saved snapshot). A branch starts from `main`, gets a few commits, then merges back.
+
+### Branch rules
+- **One branch = one feature.** Don't build the sword and the flashlight on the same branch.
+- **Keep branches short:** 1-3 days. The longer a branch lives, the harder it is to merge.
+- **Always start a new branch from the latest `main`.**
+- **Delete the branch after it's merged**, and start the next task on a new one.
+
+### Branch names: `area/feature`
+Lowercase, with dashes, starting with your area:
+
+| Person | Area prefix | Examples |
 |---|---|---|
-| Aarav | `Player` prefab (camera, controller, sword, flashlight) | Places it at the spawn point |
-| Mikai | `Mob` and `Ogre` prefabs | Places them in the rooms |
-| Chris | `GameManager`, `UI Canvas`, `Puzzle` prefabs | Places them, connects the puzzle to a gate |
-| Keo | Rooms, gates, lights | Wires gates to "all enemies dead" and the puzzle's solved event |
+| Aarav | `player/` | `player/movement`, `player/sword-combat`, `player/flashlight`, `player/torch` |
+| Keo | `level/` | `level/wake-up-cave`, `level/mob-room`, `level/lighting`, `level/boss-arena` |
+| Mikai | `enemies/` | `enemies/basic-mob`, `enemies/ogre-boss`, `enemies/camera-shake` |
+| Chris | `ui/`, `puzzle/`, `managers/`, `audio/` | `managers/game-manager`, `ui/health-hud`, `ui/pause-menu`, `puzzle/rotation-puzzle` |
+| Anyone | `shared/` | `shared/health-update` (shared files only, ask the group first) |
 
-### Scene flow between areas
-- **`GameManager`** (Chris) is created once and survives scene loads (`DontDestroyOnLoad`). It holds the fade-to-black screen and the player's saved stats: health, max health, sword level, whether they have the flashlight/torch.
-- **`SceneExit`** (Chris writes it, Keo places it) is a trigger at each area's exit. When the player walks in, it calls `GameManager.Instance.LoadArea("02_MobRoom")`, which fades out, loads the scene, and fades in.
-- **Every level scene has its own `Player` prefab** at the spawn point. On `Start`, the player reads its stats from the `GameManager`, so upgrades carry over between areas.
-- **Dying reloads the current area**, which gives you checkpoints for free.
-- To test a level scene directly (without starting from the menu), the `GameManager` prefab should also be placed in each scene, and it deletes itself if one already exists.
+### Branches for the halfway check (in this order)
+- **Aarav:** `player/movement` → `player/sword-combat` → `player/flashlight`
+- **Keo:** `level/wake-up-cave` → `level/mob-room` → `level/lighting`
+- **Mikai:** `enemies/basic-mob`
+- **Chris:** `managers/game-manager` → `ui/health-hud` → `ui/pause-menu`
 
-Prefabs work even when they're rough, so ship an ugly first version early and improve it afterward. Everyone can drop another person's prefab into their own sandbox scene to test how it works with their stuff.
+Make each branch when you start it, not all at once.
 
-## Branches
+---
 
-- **`main`** always opens and plays. Nobody commits to it directly (turn on branch protection in GitHub: Settings → Branches).
-- **Feature branches**, named `area/what`, short-lived (1-3 days):
-  - `player/movement`, `player/sword-combat`, `player/flashlight`
-  - `level/wake-up-cave`, `level/mob-room`, `level/lighting`
-  - `enemies/basic-mob`, `enemies/ogre-boss`
-  - `ui/pause-menu`, `ui/health-hud`, `puzzle/rotation-puzzle`
-- Delete the branch after it merges.
+## 5. Step-by-step commands
 
-## Daily workflow
+### One-time setup (everyone)
+```
+brew install git git-lfs gh
+git lfs install
+gh auth login                                  # GitHub.com → HTTPS → log in with browser
+cd ~/UnityProjects                             # any folder that is NOT synced to iCloud/Drive
+gh repo clone USERNAME/OgreMyDeadBody
+```
+Then Unity Hub → **Add → Add project from disk** → pick the `OgreMyDeadBody` folder.
 
-**Start of work session:**
+### A. Starting a new task
+```
+git checkout main            # go to main
+git pull                     # get everyone's latest merged work
+git checkout -b player/sword-combat   # create your branch and switch to it
+```
+Open Unity and work in your sandbox scene.
+
+### B. Saving your work (every 30-60 minutes)
+1. In Unity: `Cmd+S` and **File → Save Project**.
+2. In the terminal:
+```
+git status                   # CHECK: only your own files should be listed
+git add .
+git commit -m "Add sword swing and hit detection"
+git push -u origin player/sword-combat   # first push of a branch
+git push                                 # every push after that
+```
+Good commit messages say what you did: "Add mob chase using NavMesh", not "stuff" or "update".
+
+### C. Continuing a task the next day
+```
+git checkout player/sword-combat   # switch to your branch
+git fetch
+git merge origin/main              # bring in everyone else's merged work
+```
+Open Unity and check that your sandbox still works.
+
+### D. Finishing a task (merging into main)
+1. Merge the latest `main` into your branch (step C) and test in Unity. **No red errors in the Console.**
+2. Push your branch: `git push`
+3. Open a pull request:
+```
+gh pr create --fill
+```
+4. Post in the group chat: "PR: sword combat, ready to check."
+5. A teammate checks it: `gh pr checkout <number>`, opens Unity, presses Play for a minute. Then:
+```
+gh pr merge --merge --delete-branch
+```
+(During crunch time, you can merge your own PR after telling the group, as long as the project still opens.)
+
+### E. After a merge (everyone)
 ```
 git checkout main
 git pull
-git checkout -b player/sword-combat     # new branch (or `git checkout <branch>` to continue one)
 ```
-If you're continuing a branch that's a day or more old, also run `git merge main` so you have everyone's latest work.
+Then start your next task with step A.
 
-**While working:** commit often with clear messages.
-```
-git add .
-git commit -m "Add sword swing and hit detection"
-git push -u origin player/sword-combat
-```
-(GitHub Desktop does the same with buttons.)
+### Switching branches
+Save everything in Unity first. Unity reimports after you switch, which is normal. If you have uncommitted changes, commit them first or Git won't let you switch.
 
-**When a feature works:**
-1. Open the project once more, press Play in your sandbox scene, and make sure nothing is broken and there are no red errors in the Console.
-2. `git merge main` into your branch, open Unity, and check it still works.
-3. Push, then open a **Pull Request** into `main` on GitHub.
-4. Post in the group chat: "PR for sword combat, touches Shared/Health.cs."
-5. A teammate pulls your branch, opens it, and plays it for a minute. Then they merge it. (During crunch time, merging your own PR after telling the group is fine, as long as the project still opens.)
-6. Everyone pulls `main` the next time they start working.
+---
 
-## Merging everything together
+## 6. How everyone's work comes together
 
-- **Merge into `main` often**, each time something small works. Several small merges are much safer than one big one.
-- **Integration day (Sun, Nov 22):** everyone's work is in `main` by the evening. Keo places the prefabs into `01_WakeUpCave` and `02_MobRoom`, and the whole group plays through it together. Record the backup video on Mon, Nov 23.
-- **After the halfway check:** do a quick integration every 2-3 days.
+### Features become prefabs
+Build your feature in your sandbox. When it works, drag it from the Hierarchy into your `Prefabs/` folder to make a prefab. Merge it into `main`. **Ship a rough version early** so others can test with it, then improve it later.
 
-## Unity rules
+| Who | Delivers | Keo does with it |
+|---|---|---|
+| Aarav | `Player` | Places it at the spawn point of each level scene |
+| Mikai | `Mob`, `Ogre` | Places them in the mob room and boss arena |
+| Chris | `GameManager`, `HUD`, `PauseMenu`, `SceneExit`, `Puzzle` | Places them in each level; puts `SceneExit` at each area's exit; connects the puzzle to a gate |
+| Keo | Rooms, gates, lights, level events | Builds them directly in the level scenes |
 
-1. **Don't edit another person's scene or prefab.** Ask them, or copy it into your own folder.
-2. **Don't edit scenes in shared branches.** Use your sandbox scene, and save it often.
-3. **Always commit `.meta` files** with their assets. Never delete or rename files outside of Unity, since it breaks the `.meta` link.
-4. **Move and rename files inside the Unity Project window**, not in Finder or Explorer.
-5. **Don't change `ProjectSettings/` or `Packages/` casually** (Input actions, render pipeline, Unity version). Ask first, and do it in a PR.
-6. **Same Unity version for everyone.** Don't accept a "Upgrade project?" prompt.
-7. **Before importing a big pack, tell the group.** Git LFS must be on for large files.
-8. **Don't commit `Library/`, `Temp/`, `Logs/`, `Builds/`.** The `.gitignore` handles it.
-9. **Save before you commit** (File → Save, and also Save Project), or the changes don't make it in.
+### Updates flow in automatically
+Keo places a prefab in a level scene once. When the owner improves the prefab and merges it, the level scene gets the new version as soon as Keo pulls `main`. Nobody else needs to edit the level scene.
 
-## If there's a merge conflict
+### Levels are separate scenes
+Each area is its own scene: `01_WakeUpCave` → `02_MobRoom` → `03_PuzzleRoom` → `04_BossArena` (the tunnel where the flashlight dies is at the start of the boss arena).
+- Walking into an area's `SceneExit` fades to black, loads the next scene, and fades back in.
+- The `GameManager` stays loaded between scenes (`DontDestroyOnLoad`) and remembers the player's health, max health, sword level, and whether they have the flashlight or torch.
+- Each level scene has its own `Player` at the spawn point. When it starts, it reads its stats from the `GameManager`, so upgrades carry over.
+- Dying reloads the current area (free checkpoints).
+- The `GameManager` prefab is placed in every level scene, so you can press Play on any level directly. If one already exists, the extra one deletes itself.
 
-- **In a script (`.cs`):** open the file, keep both people's changes where they make sense, delete the `<<<<<<<` lines, and test it.
-- **In a scene or prefab (`.unity`, `.prefab`):** don't try to fix it by hand. Pick one version (`git checkout --theirs <file>` or `--ours <file>`), then redo the smaller change in Unity. Tell the other person.
-- **In `TagManager.asset`** (tags/layers): keep both sets of additions.
-- If you're stuck, ask in the group chat before forcing anything, and never `git push --force` on `main`.
+### The shared scripts connect everyone's parts
+- **`Health.cs`**: the player, mobs, and the ogre all have one. Anything that deals damage calls `TakeDamage(amount)`.
+  - Aarav's sword calls `TakeDamage()` on enemies.
+  - Mikai's enemies call `TakeDamage()` on the player.
+  - Chris's health bar listens to the player's `OnHealthChanged` event. The death screen listens to `OnDeath`.
+- **`Gate.cs`**: anything that opens a gate calls `Open()`. Keo connects "all mobs dead," Chris's "puzzle solved," and "boss defeated" to gates.
+- **Tags:** `Player`, `Enemy`, `Boss`, `Interactable`. **Layers:** `Player`, `Enemy`, `Ground`, `Interactable`. Use these instead of making new ones.
 
-## Before you open a pull request
+Because everyone uses the same `Health` and `Gate`, parts built separately work together without editing each other's code.
 
-- [ ] The project opens with no errors in the Console
-- [ ] I tested my feature in my sandbox scene
-- [ ] I merged the latest `main` into my branch
-- [ ] I didn't change anyone else's scene, prefab, or folder
-- [ ] My PR title says what it does and what shared files it touches
+---
 
-## Making sure everyone contributes
+## 7. Checklist before opening a pull request
 
-The rubric needs check-ins from at least two people, but aim for **every person committing at least every day or two**. Small, clear commits, each made under your own name, show your professor who did what.
+- [ ] I saved in Unity (`Cmd+S` + Save Project)
+- [ ] `git status` only shows files in my own folders (plus their `.meta` files)
+- [ ] I merged the latest `main` into my branch (`git fetch` + `git merge origin/main`)
+- [ ] The project opens and plays with no red errors in the Console
+- [ ] My feature works in my sandbox scene
+- [ ] My PR title says what it does
+
+---
+
+## 8. When something goes wrong
+
+| Problem | Fix |
+|---|---|
+| `git status` shows a file I didn't mean to change | `git restore path/to/file` |
+| Merge conflict in a script (`.cs`) | Open the file, keep the correct lines, delete the `<<<<<<<`, `=======`, `>>>>>>>` lines, test, then `git add` + `git commit` |
+| Merge conflict in a scene or prefab | **Don't edit it by hand.** Keep one version with `git checkout --theirs path/to/file` (or `--ours`), then redo the smaller change in Unity. Tell the other person. |
+| Git won't let me switch branches | You have uncommitted changes. Commit them first. |
+| "Missing script" or missing references after pulling | Someone didn't commit a script or `.meta` file. Ask whoever made the change. |
+| Everything is pink | The asset isn't URP. Try Window → Rendering → Render Pipeline Converter, or find a URP asset. |
+| Unity asks to upgrade the project | Click No. Install the correct Unity version instead. |
+| Not sure what to do | Ask in the group chat **before** trying anything risky. **Never** use `git push --force`. |
+
+---
+
+## 9. Schedule
+
+| When | What |
+|---|---|
+| **Sat, Nov 21** | Everyone set up and has made a test commit |
+| **Sun, Nov 22** | All halfway features merged into `main` (rough is fine). Keo places the prefabs into `01_WakeUpCave` and `02_MobRoom`. |
+| **Mon, Nov 23** | Full playthrough together, fix bugs, record a backup video, tag the release `halfway-check` |
+| **Tue, Nov 24** | Halfway check |
+| **Nov 25 – Dec 1** | Puzzle room, boss, torch, main menu, death/respawn |
+| **Dec 2 – Dec 8** | All areas connected, real assets, sound |
+| **Dec 9 – Dec 12** | Polish. **Feature freeze Dec 12**: bug fixes only after this |
+| **Dec 13 – Dec 17** | Final build, testing on another computer, submit |
+
+Merge small and often. Several small merges are much safer than one big merge the night before.
