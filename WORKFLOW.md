@@ -16,7 +16,7 @@ Unity breaks in Git when two people edit **the same file**, especially scenes an
 | Person | Role | Owns (folders under `Assets/_Project/`) | Sandbox scene |
 |---|---|---|---|
 | Aarav | Player & Combat | `Scripts/Player`, `Prefabs/Player`, `Animations/Player` | `Sandbox_Aarav` |
-| Keo | Level & Lighting | `Scripts/Level`, `Prefabs/Level`, `Art/Environment`, **`Scenes/Main`** | `Sandbox_Keo` |
+| Keo | Level & Lighting | `Scripts/Level`, `Prefabs/Level`, `Art/Environment`, **all `Scenes/Levels/` scenes** | `Sandbox_Keo` |
 | Mikai | Enemies & Boss | `Scripts/Enemies`, `Prefabs/Enemies`, `Animations/Enemies` | `Sandbox_Mikai` |
 | Chris | Puzzle, UI & Flow | `Scripts/Puzzle`, `Scripts/UI`, `Scripts/Managers`, `Prefabs/UI`, `Prefabs/Puzzle`, `Audio`, `Scenes/MainMenu` | `Sandbox_Chris` |
 
@@ -38,8 +38,12 @@ Assets/
     Prefabs/
       Player/ Level/ Enemies/ Puzzle/ UI/
     Scenes/
-      Main.unity            (Keo only)
       MainMenu.unity        (Chris only)
+      Levels/               (Keo only)
+        01_WakeUpCave.unity
+        02_MobRoom.unity
+        03_PuzzleRoom.unity
+        04_BossArena.unity  (starts with the tunnel where the flashlight dies)
       Sandbox_Aarav.unity
       Sandbox_Keo.unity
       Sandbox_Mikai.unity
@@ -60,7 +64,7 @@ Agree on these on day one, push them first (branch `shared/core-scripts`), and d
 
 ## How features get into the game
 
-Nobody edits `Main.unity` except Keo. Everyone else delivers **prefabs**:
+Each area of the cave is its own scene. Walking through an area's exit fades to black, loads the next scene, and fades back in. Only Keo edits the level scenes. Everyone else delivers **prefabs**:
 
 | Who | Delivers | Keo does |
 |---|---|---|
@@ -68,6 +72,13 @@ Nobody edits `Main.unity` except Keo. Everyone else delivers **prefabs**:
 | Mikai | `Mob` and `Ogre` prefabs | Places them in the rooms |
 | Chris | `GameManager`, `UI Canvas`, `Puzzle` prefabs | Places them, connects the puzzle to a gate |
 | Keo | Rooms, gates, lights | Wires gates to "all enemies dead" and the puzzle's solved event |
+
+### Scene flow between areas
+- **`GameManager`** (Chris) is created once and survives scene loads (`DontDestroyOnLoad`). It holds the fade-to-black screen and the player's saved stats: health, max health, sword level, whether they have the flashlight/torch.
+- **`SceneExit`** (Chris writes it, Keo places it) is a trigger at each area's exit. When the player walks in, it calls `GameManager.Instance.LoadArea("02_MobRoom")`, which fades out, loads the scene, and fades in.
+- **Every level scene has its own `Player` prefab** at the spawn point. On `Start`, the player reads its stats from the `GameManager`, so upgrades carry over between areas.
+- **Dying reloads the current area**, which gives you checkpoints for free.
+- To test a level scene directly (without starting from the menu), the `GameManager` prefab should also be placed in each scene, and it deletes itself if one already exists.
 
 Prefabs work even when they're rough, so ship an ugly first version early and improve it afterward. Everyone can drop another person's prefab into their own sandbox scene to test how it works with their stuff.
 
@@ -110,7 +121,7 @@ git push -u origin player/sword-combat
 ## Merging everything together
 
 - **Merge into `main` often**, each time something small works. Several small merges are much safer than one big one.
-- **Integration day (Nov 22):** everyone's work is in `main` by the evening. Keo assembles the main scene from the prefabs, and the whole group plays through it together. Record the backup video on Nov 23.
+- **Integration day (Sun, Nov 22):** everyone's work is in `main` by the evening. Keo places the prefabs into `01_WakeUpCave` and `02_MobRoom`, and the whole group plays through it together. Record the backup video on Mon, Nov 23.
 - **After the halfway check:** do a quick integration every 2-3 days.
 
 ## Unity rules
