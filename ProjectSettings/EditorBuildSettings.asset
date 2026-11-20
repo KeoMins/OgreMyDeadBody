@@ -9,7 +9,16 @@ EditorBuildSettings:
     path: Assets/Project/Scenes/MainMenu.unity
     guid: 05b34582d0f9e467a9800ec80040549a
   - enabled: 1
-    path: Assets/Project/Scenes/Main.unity
+    path: Assets/Project/Scenes/Levels/StartRoom.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Project/Scenes/Levels/MobRoom.unity
+    guid: 62a1c2644c16e4df0947ba888978d3cf
+  - enabled: 1
+    path: Assets/Project/Scenes/Levels/PuzzleRoom.unity
+    guid: 169cfd676cefb4801934c42bf82d07de
+  - enabled: 1
+    path: Assets/Project/Scenes/Levels/BossRoom.unity
+    guid: 895f5894b952946efbe5a614fbf5a28a
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
