@@ -10,8 +10,8 @@ using UnityEngine.Events;
 //
 // Hook-ups (Inspector):
 //   - Sword pickup's "On Picked Up" event  ->  HintZone > ExitBarrier > Unlock()
-//   - On Player Blocked (string)           ->  Chris's notification popup (shows the message)
-//   - On Player Left Barrier               ->  Chris's popup (hides the message)
+//   (The message popup is shown automatically via HintPopup: 5 seconds, then it fades out.)
+//   - On Player Blocked / Left Barrier / Unlocked events are optional extra hooks.
 public class ExitBarrier : MonoBehaviour
 {
     [Tooltip("The parent object holding both the Blocker and this HintZone. Deactivated on unlock.")]
@@ -20,9 +20,6 @@ public class ExitBarrier : MonoBehaviour
     [TextArea]
     public string blockedMessage = "I can't go on without a weapon. I should look around.";
 
-    [Tooltip("Print the message to the Console too (handy until the UI popup exists).")]
-    public bool logToConsole = true;
-
     [Header("Events")]
     public UnityEvent<string> OnPlayerBlocked;
     public UnityEvent OnPlayerLeftBarrier;
@@ -30,11 +27,16 @@ public class ExitBarrier : MonoBehaviour
 
     bool unlocked;
 
+    void Start()
+    {
+        HintPopup.Preload(blockedMessage);
+    }
+
     void OnTriggerEnter(Collider other)
     {
         if (unlocked || !other.CompareTag("Player")) return;
 
-        if (logToConsole) Debug.Log(blockedMessage);
+        HintPopup.Show(blockedMessage);
         OnPlayerBlocked?.Invoke(blockedMessage);
     }
 
@@ -53,7 +55,8 @@ public class ExitBarrier : MonoBehaviour
         if (unlocked) return;
         unlocked = true;
 
-        OnPlayerLeftBarrier?.Invoke(); // hide the message if it is showing
+        HintPopup.Hide();              // hide the message if it is showing
+        OnPlayerLeftBarrier?.Invoke();
         OnUnlocked?.Invoke();
 
         GameObject root = barrierRoot != null ? barrierRoot : gameObject;
