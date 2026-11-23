@@ -5,7 +5,7 @@ using UnityEngine;
 [RequireComponent(typeof(Health))]
 public class PlayerStartHealth : MonoBehaviour
 {
-    public int startHealth = 40;
+    public int startHealth = 100;   // 100 = full health; StartRoom's Player instance overrides this to 40
 
     void Start()
     {

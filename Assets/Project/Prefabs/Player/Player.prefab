@@ -535,4 +535,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 080973129e4e467f91701bb995414d18, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStartHealth
-  startHealth: 40
+  startHealth: 100
