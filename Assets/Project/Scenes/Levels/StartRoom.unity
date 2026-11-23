@@ -3562,7 +3562,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 2119537132}
         m_TargetAssemblyTypeName: ExitBarrier, Assembly-CSharp
-        m_MethodName: Unlock
+        m_MethodName: WeaponObtained
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
