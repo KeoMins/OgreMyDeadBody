@@ -23,7 +23,7 @@ RenderSettings:
   m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
-  m_AmbientIntensity: 1
+  m_AmbientIntensity: 0
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
   m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
@@ -136,7 +136,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!108 &421826279
 Light:
   m_ObjectHideFlags: 0
@@ -297,6 +297,10 @@ PrefabInstance:
     - target: {fileID: 3841076067108419484, guid: c1ebe442cc7a94504bece69deb3b54c8, type: 3}
       propertyPath: m_Name
       value: Mob
+      objectReference: {fileID: 0}
+    - target: {fileID: 3841076067108419484, guid: c1ebe442cc7a94504bece69deb3b54c8, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4043440793186708248, guid: c1ebe442cc7a94504bece69deb3b54c8, type: 3}
       propertyPath: patrolPoints.Array.size
@@ -510,6 +514,63 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9fbdf617e2e314fc1ace7427ed4ea90e, type: 3}
+--- !u!1001 &3664806897425702133
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1171815881613038812, guid: e85af2f9a5a7b431d859bb30e0ff0b2d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1171815881613038812, guid: e85af2f9a5a7b431d859bb30e0ff0b2d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1171815881613038812, guid: e85af2f9a5a7b431d859bb30e0ff0b2d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1171815881613038812, guid: e85af2f9a5a7b431d859bb30e0ff0b2d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1171815881613038812, guid: e85af2f9a5a7b431d859bb30e0ff0b2d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1171815881613038812, guid: e85af2f9a5a7b431d859bb30e0ff0b2d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1171815881613038812, guid: e85af2f9a5a7b431d859bb30e0ff0b2d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1171815881613038812, guid: e85af2f9a5a7b431d859bb30e0ff0b2d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1171815881613038812, guid: e85af2f9a5a7b431d859bb30e0ff0b2d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1171815881613038812, guid: e85af2f9a5a7b431d859bb30e0ff0b2d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2068958850095928792, guid: e85af2f9a5a7b431d859bb30e0ff0b2d, type: 3}
+      propertyPath: m_Name
+      value: FlashlightPickup
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e85af2f9a5a7b431d859bb30e0ff0b2d, type: 3}
 --- !u!1001 &3706393195094736783
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -576,3 +637,4 @@ SceneRoots:
   - {fileID: 2061774956608142426}
   - {fileID: 3706393195094736783}
   - {fileID: 572441064}
+  - {fileID: 3664806897425702133}
