@@ -1,65 +1,56 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// LEVEL SCRIPT (Keo). Goes on the MushroomHealth object, next to a Box Collider with Is Trigger ON.
-// Hold E for holdSeconds while looking at the mushrooms to instantly heal healAmount.
-// While holding, the player can't move or look. Releasing E early resets the timer to 0.
+// LEVEL SCRIPT (Keo). Goes on the MushroomHealth parent. Every CHILD of it is one mushroom.
+//
+// Look at a mushroom and hold E for holdSeconds: a circle fills up, then you instantly heal healAmount
+// and that mushroom disappears (it can't be eaten again). While holding, the player can't move or look.
+// Releasing E early resets the circle to 0.
 public class MushroomHeal : MonoBehaviour
 {
     public int healAmount = 20;
     public float holdSeconds = 1f;
+    public float eatRange = 3f;   // meters from the mushroom
 
-    [Tooltip("Where the player has to look. Leave empty to use the center of the trigger collider.")]
-    public Transform lookTarget;
-
+    Transform player;
     Health playerHealth;
     PlayerMovement playerMovement;
+
+    Transform target;   // the mushroom currently being eaten
     float held;
-    bool holding;
-
-    void OnTriggerEnter(Collider other)
-    {
-        if (!other.CompareTag("Player")) return;
-        playerHealth = other.GetComponent<Health>();
-        playerMovement = other.GetComponent<PlayerMovement>();
-    }
-
-    void OnTriggerExit(Collider other)
-    {
-        if (!other.CompareTag("Player")) return;
-        StopHolding();
-        playerHealth = null;
-        playerMovement = null;
-    }
 
     void Update()
     {
-        if (playerHealth == null) return;
+        if (!FindPlayer()) return;
 
         bool needsHealing = !playerHealth.IsDead && playerHealth.CurrentHealth < playerHealth.maxHealth;
         Keyboard kb = Keyboard.current;
         bool ePressed = kb != null && kb.eKey.isPressed;
 
-        // Already holding: keep going until E is released or the heal finishes.
+        // Already eating one: keep going until E is released or it finishes.
         // (Movement is locked, so the player can't look away mid-hold.)
-        if (holding)
+        if (target != null)
         {
-            if (!ePressed || !needsHealing)
+            if (!ePressed || !needsHealing || !target.gameObject.activeInHierarchy)
             {
-                StopHolding();
+                StopEating();
                 return;
             }
 
             held += Time.deltaTime;
+            HoldProgressRing.SetProgress(this, held / holdSeconds);
+
             if (held >= holdSeconds)
             {
                 playerHealth.Heal(healAmount);
-                StopHolding();   // timer back to 0; needs a fresh press to start again
+                target.gameObject.SetActive(false);   // the mushroom is gone
+                StopEating();
             }
             return;
         }
 
-        if (!needsHealing || !IsLookingAtMushrooms())
+        Transform looked = needsHealing ? FindLookedAtMushroom() : null;
+        if (looked == null)
         {
             InteractPrompt.Hide(this);
             return;
@@ -70,34 +61,56 @@ public class MushroomHeal : MonoBehaviour
         // wasPressedThisFrame so holding E while walking up doesn't instantly start it
         if (kb != null && kb.eKey.wasPressedThisFrame)
         {
-            holding = true;
+            target = looked;
             held = 0f;
             if (playerMovement != null) playerMovement.inputLocked = true;
-            InteractPrompt.Show(this, "Eating...");
+            InteractPrompt.Hide(this);
+            HoldProgressRing.SetProgress(this, 0f);
         }
     }
 
-    void StopHolding()
+    bool FindPlayer()
     {
-        holding = false;
+        if (player != null) return true;
+        GameObject p = GameObject.FindGameObjectWithTag("Player");
+        if (p == null) return false;
+        player = p.transform;
+        playerHealth = p.GetComponent<Health>();
+        playerMovement = p.GetComponent<PlayerMovement>();
+        return playerHealth != null;
+    }
+
+    // The closest mushroom (child) that is in range and that the camera is pointing at.
+    Transform FindLookedAtMushroom()
+    {
+        Camera cam = Camera.main;
+        if (cam == null) return null;
+
+        Transform best = null;
+        float bestDistance = float.MaxValue;
+        foreach (Transform mushroom in transform)
+        {
+            if (!mushroom.gameObject.activeInHierarchy) continue;
+            if (!HeldItem.TryGetBounds(mushroom, out Bounds b)) continue;
+
+            float distance = Vector3.Distance(player.position, b.ClosestPoint(player.position));
+            if (distance > eatRange || distance >= bestDistance) continue;
+            if (!InteractPrompt.IsLookingAt(cam.transform, b.center, 0.85f)) continue;
+
+            best = mushroom;
+            bestDistance = distance;
+        }
+        return best;
+    }
+
+    void StopEating()
+    {
+        target = null;
         held = 0f;
         if (playerMovement != null) playerMovement.inputLocked = false;
+        HoldProgressRing.Hide(this);
         InteractPrompt.Hide(this);
     }
 
-    void OnDisable() { StopHolding(); }
-
-    bool IsLookingAtMushrooms()
-    {
-        Camera cam = Camera.main;
-        if (cam == null) return false;
-        Vector3 point;
-        if (lookTarget != null) point = lookTarget.position;
-        else
-        {
-            Collider c = GetComponent<Collider>();
-            point = c != null ? c.bounds.center : transform.position;
-        }
-        return InteractPrompt.IsLookingAt(cam.transform, point, 0.7f);
-    }
+    void OnDisable() { StopEating(); }
 }
