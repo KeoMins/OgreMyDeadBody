@@ -15,6 +15,8 @@ public class PlayerMovement : MonoBehaviour
     public float mouseSensitivity = 0.1f;
     public float maxLookAngle = 85f;
 
+    [HideInInspector] public bool inputLocked;   // set by MushroomHeal while eating: no moving (looking around is still allowed)
+
     CharacterController controller;
     float verticalVelocity;
     float pitch;
@@ -53,10 +55,13 @@ public class PlayerMovement : MonoBehaviour
         if (kb == null) return;
 
         Vector2 input = Vector2.zero;
-        if (kb.wKey.isPressed) input.y += 1;
-        if (kb.sKey.isPressed) input.y -= 1;
-        if (kb.dKey.isPressed) input.x += 1;
-        if (kb.aKey.isPressed) input.x -= 1;
+        if (!inputLocked)
+        {
+            if (kb.wKey.isPressed) input.y += 1;
+            if (kb.sKey.isPressed) input.y -= 1;
+            if (kb.dKey.isPressed) input.x += 1;
+            if (kb.aKey.isPressed) input.x -= 1;
+        }
         input = Vector2.ClampMagnitude(input, 1f);   // diagonal isn't faster
 
         float speed = kb.leftShiftKey.isPressed ? sprintSpeed : walkSpeed;
@@ -64,7 +69,7 @@ public class PlayerMovement : MonoBehaviour
 
         // keep the player stuck to the ground, and jump if Space is pressed
         if (controller.isGrounded && verticalVelocity < 0) verticalVelocity = -2f;
-        if (controller.isGrounded && kb.spaceKey.wasPressedThisFrame)
+        if (!inputLocked && controller.isGrounded && kb.spaceKey.wasPressedThisFrame)
             verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
 
         verticalVelocity += gravity * Time.deltaTime;
