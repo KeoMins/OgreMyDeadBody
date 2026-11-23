@@ -14,7 +14,7 @@ public class FlashlightPickup : MonoBehaviour
 
     [Header("How it looks in the hand")]
     public float heldLength = 0.35f;     // longest side of the model, in meters
-    public Vector3 heldCenter = new Vector3(0f, -0.03f, 0.4f);  // where the model sits relative to the hand
+    public Vector3 heldCenter = new Vector3(0f, -0.03f, 0.05f);  // where the model sits relative to the hand
     public Vector3 heldEulerOffset;     // extra rotation, e.g. (0, 180, 0) if it is held backwards
 
     Transform player;
