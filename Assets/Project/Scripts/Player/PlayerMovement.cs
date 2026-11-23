@@ -15,7 +15,7 @@ public class PlayerMovement : MonoBehaviour
     public float mouseSensitivity = 0.1f;
     public float maxLookAngle = 85f;
 
-    [HideInInspector] public bool inputLocked;   // set by MushroomHeal while eating: no moving or looking
+    [HideInInspector] public bool inputLocked;   // set by MushroomHeal while eating: no moving (looking around is still allowed)
 
     CharacterController controller;
     float verticalVelocity;
@@ -30,7 +30,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
-        if (!inputLocked) Look();
+        Look();
         Move();
     }
 

@@ -4,8 +4,8 @@ using UnityEngine.InputSystem;
 // LEVEL SCRIPT (Keo). Goes on the MushroomHealth parent. Every CHILD of it is one mushroom.
 //
 // Look at a mushroom and hold E for holdSeconds: a circle fills up, then you instantly heal healAmount
-// and that mushroom disappears (it can't be eaten again). While holding, the player can't move or look.
-// Releasing E early resets the circle to 0.
+// and that mushroom disappears (it can't be eaten again). While holding, the player can't move but can
+// still look around. Releasing E early, or looking away from the mushroom, resets the circle to 0.
 public class MushroomHeal : MonoBehaviour
 {
     public int healAmount = 20;
@@ -28,10 +28,9 @@ public class MushroomHeal : MonoBehaviour
         bool ePressed = kb != null && kb.eKey.isPressed;
 
         // Already eating one: keep going until E is released or it finishes.
-        // (Movement is locked, so the player can't look away mid-hold.)
         if (target != null)
         {
-            if (!ePressed || !needsHealing || !target.gameObject.activeInHierarchy)
+            if (!ePressed || !needsHealing || !target.gameObject.activeInHierarchy || !StillLookingAt(target))
             {
                 StopEating();
                 return;
@@ -67,6 +66,14 @@ public class MushroomHeal : MonoBehaviour
             InteractPrompt.Hide(this);
             HoldProgressRing.SetProgress(this, 0f);
         }
+    }
+
+    // Looser than the starting check, so a small wobble of the mouse doesn't cancel the hold.
+    bool StillLookingAt(Transform mushroom)
+    {
+        Camera cam = Camera.main;
+        if (cam == null || !HeldItem.TryGetBounds(mushroom, out Bounds b)) return false;
+        return InteractPrompt.IsLookingAt(cam.transform, b.center, 0.7f);
     }
 
     bool FindPlayer()
