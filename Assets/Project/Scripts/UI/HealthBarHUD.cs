@@ -15,6 +15,7 @@ public class HealthBarHUD : MonoBehaviour
         go.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
 
         var hud = go.AddComponent<HealthBarHUD>();
+        DontDestroyOnLoad(go);   // follows the persistent Player into the next scene
 
         var back = NewImage("Back", go.transform, new Color(0f, 0f, 0f, 0.6f));
         back.rectTransform.anchorMin = new Vector2(0.03f, 0.04f);
