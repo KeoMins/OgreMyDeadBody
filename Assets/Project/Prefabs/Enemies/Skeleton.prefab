@@ -124,7 +124,7 @@ MonoBehaviour:
   attackCooldown: 1.6
   attackHitDelay: 0.5
   turnSpeed: 8
-  corpseSeconds: 3
+  corpseSeconds: 1.6
   animatorController: {fileID: 9100000, guid: 7cb9530f33e44643bc048702132e04a8, type: 2}
 --- !u!114 &7100000007
 MonoBehaviour:
@@ -155,7 +155,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7685e2df7d9f48f3b7f0cf1e41bd07b6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MobHealthBar
-  height: 2.3
+  gapAboveHead: 0.15
+  fallbackHeight: 1.9
   width: 1.1
 --- !u!1001 &7100000010
 PrefabInstance:

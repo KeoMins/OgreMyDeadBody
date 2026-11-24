@@ -20,7 +20,7 @@ public class MobAI : MonoBehaviour
     [Header("Attack timing")]
     public float attackHitDelay = 0.5f; // seconds from the start of the swing until the hit lands
     public float turnSpeed = 8f;        // how fast it turns to face the player
-    public float corpseSeconds = 3f;    // how long the body stays after dying
+    public float corpseSeconds = 1.6f;    // how long the body stays after dying
 
     [Header("Animator (optional)")]
     public RuntimeAnimatorController animatorController;   // assigned at runtime, so no prefab wiring is needed
@@ -47,23 +47,17 @@ public class MobAI : MonoBehaviour
         animator = GetComponentInChildren<Animator>();
         if (animator != null && animatorController != null) animator.runtimeAnimatorController = animatorController;
 
-        // make sure the agent is standing on the NavMesh (it may spawn a little off it)
-        if (!agent.isOnNavMesh && NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 5f, NavMesh.AllAreas))
-            agent.Warp(hit.position);
-
-        GameObject playerObject = GameObject.FindWithTag("Player");
-        if (playerObject != null)
-        {
-            player = playerObject.transform;
-            playerHealth = player.GetComponent<Health>();
-        }
+        EnsureOnNavMesh();
+        FindPlayer();
 
         GoToPoint();
     }
 
     void Update()
     {
-        if (dead || player == null || !agent.isOnNavMesh) return;
+        if (dead) return;
+        if (player == null) { FindPlayer(); if (player == null) return; }   // the player may spawn after this mob
+        if (!agent.isOnNavMesh) { if (!EnsureOnNavMesh()) return; GoToPoint(); }
 
         if (animator != null)
             animator.SetFloat("Speed", agent.velocity.magnitude, 0.1f, Time.deltaTime);
@@ -109,6 +103,28 @@ public class MobAI : MonoBehaviour
                 GoToPoint();
             }
         }
+    }
+
+    void FindPlayer()
+    {
+        GameObject playerObject = GameObject.FindWithTag("Player");
+        if (playerObject == null) return;
+        player = playerObject.transform;
+        playerHealth = player.GetComponent<Health>();
+    }
+
+    // The agent can start off the NavMesh (for example if the NavMesh was built a moment after it spawned).
+    bool EnsureOnNavMesh()
+    {
+        if (agent.isOnNavMesh) return true;
+        if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 5f, NavMesh.AllAreas))
+        {
+            agent.Warp(hit.position);
+            return agent.isOnNavMesh;
+        }
+        if (Time.frameCount % 300 == 0)
+            Debug.LogWarning(name + ": no NavMesh found near this mob, so it can't move.", this);
+        return false;
     }
 
     void Patrol()

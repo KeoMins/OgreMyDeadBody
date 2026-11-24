@@ -10,6 +10,10 @@ public class PlayerSpawnPoint : MonoBehaviour
     public GameObject playerPrefab;
     public bool giveItemsWhenCreated = true;
 
+    [Header("Models used when the player is created here (testing). Normally the models come from StartRoom.")]
+    public GameObject swordModelPrefab;
+    public GameObject flashlightModelPrefab;
+
     void Start()
     {
         GameObject player = GameObject.FindWithTag("Player");
@@ -35,9 +39,27 @@ public class PlayerSpawnPoint : MonoBehaviour
         if (created && giveItemsWhenCreated)
         {
             PlayerSword sword = player.GetComponent<PlayerSword>();
-            if (sword != null) sword.EquipSword();
+            if (sword != null)
+            {
+                sword.EquipSword();
+                GiveModel(swordModelPrefab, sword.sword, "HeldSword", 0.9f, new Vector3(0f, 0f, 0.45f));
+            }
             PlayerFlashlight flashlight = player.GetComponent<PlayerFlashlight>();
-            if (flashlight != null) flashlight.EquipFlashlight();
+            if (flashlight != null)
+            {
+                flashlight.EquipFlashlight();
+                GiveModel(flashlightModelPrefab, flashlight.flashlight.transform, "HeldFlashlight", 0.35f, new Vector3(0f, -0.03f, 0.05f));
+            }
         }
+    }
+
+    // same sizing as the pickups in StartRoom (see SwordPickup / FlashlightPickup)
+    static void GiveModel(GameObject modelPrefab, Transform hand, string holderName, float length, Vector3 center)
+    {
+        if (modelPrefab == null || hand == null) return;
+        var temp = new GameObject("TempModel");
+        Instantiate(modelPrefab, temp.transform);
+        HeldItem.Attach(temp.transform, hand, holderName, length, center, Vector3.zero);
+        Destroy(temp);
     }
 }

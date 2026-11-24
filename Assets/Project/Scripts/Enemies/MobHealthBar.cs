@@ -7,7 +7,8 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Health))]
 public class MobHealthBar : MonoBehaviour
 {
-    public float height = 2.3f;   // meters above the mob's feet
+    public float gapAboveHead = 0.15f;   // meters between the top of the model and the bar
+    public float fallbackHeight = 1.9f;  // used if the model has no renderers
     public float width = 1.1f;    // meters
 
     GameObject root;
@@ -19,7 +20,17 @@ public class MobHealthBar : MonoBehaviour
 
         root = new GameObject("HealthBar");
         root.transform.SetParent(transform, false);
-        root.transform.localPosition = new Vector3(0f, height, 0f);
+
+        // sit just above the top of the model, whatever its size
+        float top = fallbackHeight;
+        Bounds b = default; bool found = false;
+        foreach (Renderer r in GetComponentsInChildren<Renderer>())
+        {
+            if (r is ParticleSystemRenderer) continue;
+            if (!found) { b = r.bounds; found = true; } else b.Encapsulate(r.bounds);
+        }
+        if (found) top = b.max.y - transform.position.y;
+        root.transform.localPosition = new Vector3(0f, top + gapAboveHead, 0f);
 
         var canvas = root.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.WorldSpace;
