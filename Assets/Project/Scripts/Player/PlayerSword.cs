@@ -31,7 +31,7 @@ public class PlayerSword : MonoBehaviour
 
     void Update()
     {
-        if (!hasSword) return;
+        if (!hasSword || GameManager.InputBlocked) return;
 
         Mouse mouse = Mouse.current;
         if (mouse == null) return;

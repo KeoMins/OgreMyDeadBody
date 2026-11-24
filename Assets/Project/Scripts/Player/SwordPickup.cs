@@ -21,6 +21,7 @@ public class SwordPickup : MonoBehaviour
 
     void Update()
     {
+        if (GameManager.InputBlocked) return;   // paused or dead
         if (player == null)
         {
             GameObject p = GameObject.FindGameObjectWithTag("Player");

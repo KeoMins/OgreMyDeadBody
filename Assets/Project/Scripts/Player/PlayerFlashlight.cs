@@ -13,7 +13,7 @@ public class PlayerFlashlight : MonoBehaviour
 
     void Update()
     {
-        if (!hasFlashlight) return;
+        if (!hasFlashlight || GameManager.InputBlocked) return;
 
         Mouse mouse = Mouse.current;
         if (mouse != null && mouse.rightButton.wasPressedThisFrame)

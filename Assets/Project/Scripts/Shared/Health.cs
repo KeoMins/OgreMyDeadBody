@@ -37,6 +37,14 @@ public class Health : MonoBehaviour
         OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
     }
 
+    // Used when the player respawns after dying
+    public void Revive()
+    {
+        IsDead = false;
+        CurrentHealth = maxHealth;
+        OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
+    }
+
     // Used for the puzzle reward (more max health)
     public void IncreaseMaxHealth(int amount)
     {
