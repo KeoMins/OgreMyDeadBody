@@ -9,10 +9,17 @@ public class SceneExit : MonoBehaviour
 
     bool loading;
 
+    // (CHRIS)
     void OnTriggerEnter(Collider other)
     {
         if (loading || !other.CompareTag("Player")) return;
         loading = true;
-        SceneManager.LoadScene(sceneName);
+
+        // go through the GameManager so we get the fade
+        // falls back to a straight load if there's no GameManager in the scene
+        if (GameManager.Instance != null)
+            GameManager.Instance.LoadScene(sceneName);
+        else
+            SceneManager.LoadScene(sceneName);
     }
 }
