@@ -30,6 +30,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (GameManager.InputBlocked) return;   // paused or dead
         Look();
         Move();
     }

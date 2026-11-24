@@ -21,6 +21,7 @@ public class MushroomHeal : MonoBehaviour
 
     void Update()
     {
+        if (GameManager.InputBlocked) return;   // paused or dead
         if (!FindPlayer()) return;
 
         bool needsHealing = !playerHealth.IsDead && playerHealth.CurrentHealth < playerHealth.maxHealth;
