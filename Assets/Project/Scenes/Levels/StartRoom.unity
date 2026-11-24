@@ -1110,7 +1110,7 @@ MonoBehaviour:
       m_Calls: []
   pickupRange: 3
   heldLength: 0.35
-  heldCenter: {x: 0, y: -0.03, z: 0.05}
+  heldCenter: {x: -0.03, y: 0, z: 0.18}
   heldEulerOffset: {x: 0, y: 0, z: 0}
 --- !u!1 &597438041 stripped
 GameObject:

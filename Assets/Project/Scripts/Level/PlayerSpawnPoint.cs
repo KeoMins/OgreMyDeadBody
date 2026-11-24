@@ -48,7 +48,7 @@ public class PlayerSpawnPoint : MonoBehaviour
             if (flashlight != null)
             {
                 flashlight.EquipFlashlight();
-                GiveModel(flashlightModelPrefab, flashlight.flashlight.transform, "HeldFlashlight", 0.35f, new Vector3(0f, -0.03f, 0.05f));
+                GiveModel(flashlightModelPrefab, flashlight.flashlight.transform, "HeldFlashlight", 0.35f, new Vector3(-0.03f, 0f, 0.18f));
             }
         }
     }
