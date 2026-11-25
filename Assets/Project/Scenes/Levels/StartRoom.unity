@@ -127,6 +127,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 272752746111870999, guid: 9fbdf617e2e314fc1ace7427ed4ea90e, type: 3}
+      propertyPath: startHealth
+      value: 40
+      objectReference: {fileID: 0}
     - target: {fileID: 945250335319529872, guid: 9fbdf617e2e314fc1ace7427ed4ea90e, type: 3}
       propertyPath: walkSpeed
       value: 6
@@ -182,10 +186,6 @@ PrefabInstance:
     - target: {fileID: 7711333688399881726, guid: 9fbdf617e2e314fc1ace7427ed4ea90e, type: 3}
       propertyPath: m_InnerSpotAngle
       value: 30
-      objectReference: {fileID: 0}
-    - target: {fileID: 272752746111870999, guid: 9fbdf617e2e314fc1ace7427ed4ea90e, type: 3}
-      propertyPath: startHealth
-      value: 40
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -426,6 +426,63 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1001 &222803515
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 6344201896744126741, guid: 58e7cbc36f93c424cb09c6b76d0b5787, type: 3}
+      propertyPath: m_Name
+      value: GameManager
+      objectReference: {fileID: 0}
+    - target: {fileID: 7096777290817699421, guid: 58e7cbc36f93c424cb09c6b76d0b5787, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -214.24088
+      objectReference: {fileID: 0}
+    - target: {fileID: 7096777290817699421, guid: 58e7cbc36f93c424cb09c6b76d0b5787, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7096777290817699421, guid: 58e7cbc36f93c424cb09c6b76d0b5787, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -1019.61414
+      objectReference: {fileID: 0}
+    - target: {fileID: 7096777290817699421, guid: 58e7cbc36f93c424cb09c6b76d0b5787, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7096777290817699421, guid: 58e7cbc36f93c424cb09c6b76d0b5787, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7096777290817699421, guid: 58e7cbc36f93c424cb09c6b76d0b5787, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7096777290817699421, guid: 58e7cbc36f93c424cb09c6b76d0b5787, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7096777290817699421, guid: 58e7cbc36f93c424cb09c6b76d0b5787, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7096777290817699421, guid: 58e7cbc36f93c424cb09c6b76d0b5787, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7096777290817699421, guid: 58e7cbc36f93c424cb09c6b76d0b5787, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 58e7cbc36f93c424cb09c6b76d0b5787, type: 3}
 --- !u!1 &293477881 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1988611399364462, guid: 5f285e9508d4e3f4488b284bb80a0b9b, type: 3}
@@ -1607,6 +1664,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MushroomHeal
   healAmount: 20
   holdSeconds: 1
+  eatRange: 3
 --- !u!4 &861354149 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4981853204179252, guid: 5f285e9508d4e3f4488b284bb80a0b9b, type: 3}
@@ -2071,6 +2129,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1071191099
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1071191089}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd46129d835f4cfeb56243faf1841dab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneExit
+  sceneName: MobRoom
 --- !u!4 &1141060365 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2437625691368291730, guid: 3ec4aaa53831b204e9c09be7dc5094c2, type: 3}
@@ -6370,6 +6441,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ExitBarrier
   barrierRoot: {fileID: 413472673}
   blockedMessage: I can't go on without a weapon. I should look around.
+  needHealthMessage: I'm too hurt to go on. Those mushrooms might help.
   OnPlayerBlocked:
     m_PersistentCalls:
       m_Calls: []
@@ -6379,19 +6451,6 @@ MonoBehaviour:
   OnUnlocked:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &1071191099
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1071191089}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fd46129d835f4cfeb56243faf1841dab, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SceneExit
-  sceneName: MobRoom
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -6415,3 +6474,4 @@ SceneRoots:
   - {fileID: 961584476}
   - {fileID: 1826684666}
   - {fileID: 413472675}
+  - {fileID: 222803515}
