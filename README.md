@@ -113,9 +113,3 @@ A first-person 3D action/puzzle game made in Unity. You wake up in an ogre's cav
 - Pause / unpause
 - Escaping the cave (win sound)
 - Game over (death sound)
-
-## Unity Asset Store
-- **Sounds:**
-- **Environment:**
-- **Assets:** 
-
