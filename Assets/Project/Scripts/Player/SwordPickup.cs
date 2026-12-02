@@ -13,9 +13,11 @@ public class SwordPickup : MonoBehaviour
     public float pickupRange = 3f;      // meters from the model
 
     [Header("How it looks in the hand")]
-    public float heldLength = 0.9f;     // longest side of the model, in meters
+    public float heldLength = 0.75f;     // longest side of the model, in meters
     public Vector3 heldCenter = new Vector3(0f, 0f, 0.45f);  // where the model sits relative to the hand
     public Vector3 heldEulerOffset;     // extra rotation, e.g. (0, 180, 0) if it is held backwards
+    [ColorUsage(false, true)]
+    public Color heldGlow = HeldItem.SwordGlow;   // faint glow so the sword is visible in the dark; set to black for none
 
     Transform player;
 
@@ -50,7 +52,7 @@ public class SwordPickup : MonoBehaviour
             equip();   // first: the hand must be active so the model's bounds are valid
 
             if (hand != null)
-                HeldItem.Attach(transform, hand, "HeldSword", heldLength, heldCenter, heldEulerOffset);
+                HeldItem.Attach(transform, hand, "HeldSword", heldLength, heldCenter, heldEulerOffset, heldGlow, true);
 
             OnPickedUp?.Invoke();
             Destroy(gameObject);

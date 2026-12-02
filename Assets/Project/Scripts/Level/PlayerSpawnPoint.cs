@@ -42,7 +42,7 @@ public class PlayerSpawnPoint : MonoBehaviour
             if (sword != null)
             {
                 sword.EquipSword();
-                GiveModel(swordModelPrefab, sword.sword, "HeldSword", 0.9f, new Vector3(0f, 0f, 0.45f));
+                GiveModel(swordModelPrefab, sword.sword, "HeldSword", 0.75f, new Vector3(0f, 0f, 0.45f), HeldItem.SwordGlow, true);
             }
             PlayerFlashlight flashlight = player.GetComponent<PlayerFlashlight>();
             if (flashlight != null)
@@ -54,12 +54,12 @@ public class PlayerSpawnPoint : MonoBehaviour
     }
 
     // same sizing as the pickups in StartRoom (see SwordPickup / FlashlightPickup)
-    static void GiveModel(GameObject modelPrefab, Transform hand, string holderName, float length, Vector3 center)
+    static void GiveModel(GameObject modelPrefab, Transform hand, string holderName, float length, Vector3 center, Color? glow = null, bool blade = false)
     {
         if (modelPrefab == null || hand == null) return;
         var temp = new GameObject("TempModel");
         Instantiate(modelPrefab, temp.transform);
-        HeldItem.Attach(temp.transform, hand, holderName, length, center, Vector3.zero);
+        HeldItem.Attach(temp.transform, hand, holderName, length, center, Vector3.zero, glow, blade);
         Destroy(temp);
     }
 }

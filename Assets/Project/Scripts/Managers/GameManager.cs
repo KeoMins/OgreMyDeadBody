@@ -16,7 +16,8 @@ public class GameManager : MonoBehaviour
 
     // player scripts check this so they ignore input while paused or dead
     public static bool PlayerDead { get; private set; }
-    public static bool InputBlocked => PlayerDead || PauseMenu.Paused;
+    public static bool CutsceneActive;   // set by GateCutscene while the camera is flying around
+    public static bool InputBlocked => PlayerDead || PauseMenu.Paused || CutsceneActive;
 
     public Key respawnKey = Key.R;
 

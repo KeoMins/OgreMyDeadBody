@@ -19,8 +19,14 @@ public class HintPopup : MonoBehaviour
 
     public static void Show(string message)
     {
+        Show(message, HoldSeconds);
+    }
+
+    // same, but the message stays fully visible for holdSeconds before it fades out
+    public static void Show(string message, float holdSeconds)
+    {
         if (instance == null) instance = Create();
-        instance.Display(message);
+        instance.Display(message, holdSeconds);
     }
 
     // Builds the popup and renders the text once while invisible, so the font and glyph
@@ -67,11 +73,11 @@ public class HintPopup : MonoBehaviour
         return popup;
     }
 
-    void Display(string message)
+    void Display(string message, float holdSeconds)
     {
         label.text = message;
         if (routine != null) StopCoroutine(routine);
-        routine = StartCoroutine(HoldThenFade());
+        routine = StartCoroutine(HoldThenFade(holdSeconds));
     }
 
     void Clear()
@@ -81,10 +87,10 @@ public class HintPopup : MonoBehaviour
         group.alpha = 0f;
     }
 
-    IEnumerator HoldThenFade()
+    IEnumerator HoldThenFade(float holdSeconds)
     {
         group.alpha = 1f;
-        yield return new WaitForSeconds(HoldSeconds);
+        yield return new WaitForSeconds(holdSeconds);
 
         for (float t = 0f; t < FadeSeconds; t += Time.deltaTime)
         {
