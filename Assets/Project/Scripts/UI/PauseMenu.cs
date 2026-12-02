@@ -24,7 +24,7 @@ public class PauseMenu : MonoBehaviour
         Keyboard kb = Keyboard.current;
         if (kb == null) return;
 
-        if (kb.escapeKey.wasPressedThisFrame && !GameManager.PlayerDead && !GameManager.Loading)
+        if (kb.escapeKey.wasPressedThisFrame && !GameManager.PlayerDead && !GameManager.Loading && !GameManager.CutsceneActive)
         {
             if (paused) Resume(); else Pause();
         }

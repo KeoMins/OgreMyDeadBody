@@ -11,6 +11,9 @@ public class RuntimeNavMesh : MonoBehaviour
     [Tooltip("Extra space around the room's bounds that is included in the NavMesh.")]
     public float padding = 5f;
 
+    [Tooltip("Extra objects that must block the mobs (e.g. the cabin and its furniture). They are part of the NavMesh even though they are not children of this object.")]
+    public Transform[] extraGeometry;
+
     NavMeshData data;
     NavMeshDataInstance instance;
 
@@ -22,6 +25,21 @@ public class RuntimeNavMesh : MonoBehaviour
 
         Bounds bounds = new Bounds(transform.position, Vector3.zero);
         foreach (Renderer r in GetComponentsInChildren<Renderer>()) bounds.Encapsulate(r.bounds);
+
+        if (extraGeometry != null)
+        {
+            foreach (Transform extra in extraGeometry)
+            {
+                if (extra == null) continue;
+                // CollectSources clears the list it is given, so collect into a temp list and append
+                var extraSources = new List<NavMeshBuildSource>();
+                NavMeshBuilder.CollectSources(extra, ~0, NavMeshCollectGeometry.RenderMeshes, 0,
+                                              new List<NavMeshBuildMarkup>(), extraSources);
+                sources.AddRange(extraSources);
+                foreach (Renderer r in extra.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(r.bounds);
+            }
+        }
+
         bounds.Expand(padding * 2f);
 
         NavMeshBuildSettings settings = NavMesh.GetSettingsByID(0);   // the default "Humanoid" agent

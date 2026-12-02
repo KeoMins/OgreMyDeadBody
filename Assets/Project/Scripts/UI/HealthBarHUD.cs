@@ -5,6 +5,9 @@ using UnityEngine.UI;
 // Create it with HealthBarHUD.Create(health). It follows Health.OnHealthChanged.
 public class HealthBarHUD : MonoBehaviour
 {
+    static readonly Color FullColor = new Color(0.15f, 0.7f, 0.2f, 1f);     // green at full health
+    static readonly Color HurtColor = new Color(0.8f, 0.1f, 0.1f, 1f);     // red otherwise
+
     Image fill;
 
     public static HealthBarHUD Create(Health health)
@@ -46,5 +49,6 @@ public class HealthBarHUD : MonoBehaviour
     {
         float t = max > 0 ? (float)current / max : 0f;
         fill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(t), 1f);
+        fill.color = (max > 0 && current >= max) ? FullColor : HurtColor;
     }
 }

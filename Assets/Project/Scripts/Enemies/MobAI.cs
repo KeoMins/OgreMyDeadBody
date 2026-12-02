@@ -12,6 +12,13 @@ public class MobAI : MonoBehaviour
     public float walkSpeed = 2f;
     public float runSpeed = 4f;
     public float detectRange = 8f;
+    [Tooltip("If on, the mob only notices the player when nothing solid (walls, cabin) is between them. Turn off for mobs that should sense the player through walls.")]
+    public bool requireLineOfSight = true;
+    public float eyeHeight = 1.5f;      // where the mob 'looks' from, for the line-of-sight check
+    [Tooltip("Optional trigger collider. If set, the mob only notices the player while the player is inside it (e.g. in front of a cabin doorway).")]
+    public Collider wakeZone;
+    [Tooltip("Optional field of view in degrees. If above 0, the mob only notices the player when they are inside this cone in front of it. 0 = notices all around.")]
+    [Range(0f, 360f)] public float viewAngle = 0f;
     public float loseRange = 12f;
     public float attackRange = 1.5f;
     public int attackDamage = 10;
@@ -75,7 +82,7 @@ public class MobAI : MonoBehaviour
         if (state == State.Patrol)
         {
             Patrol();
-            if (distance < detectRange)
+            if (distance < detectRange && CanSeePlayer())
             {
                 state = State.Chase;
                 agent.speed = runSpeed;
@@ -103,6 +110,55 @@ public class MobAI : MonoBehaviour
                 GoToPoint();
             }
         }
+    }
+
+    static readonly RaycastHit[] sightHits = new RaycastHit[16];
+
+    // true if no wall/prop blocks the line from the mob's eyes to the player's camera
+    bool CanSeePlayer()
+    {
+        // only wakes up while the player is in the wake zone
+        if (wakeZone != null && (Vector3)wakeZone.ClosestPoint(player.position) != player.position) return false;
+
+        // only wakes up if it is actually facing the player
+        if (viewAngle > 0f)
+        {
+            Vector3 toPlayer = player.position - transform.position;
+            toPlayer.y = 0f;
+            Vector3 forward = transform.forward;
+            forward.y = 0f;
+            if (toPlayer.sqrMagnitude > 0.001f && Vector3.Angle(forward, toPlayer) > viewAngle * 0.5f) return false;
+        }
+
+        if (!requireLineOfSight) return true;
+
+        Vector3 from = transform.position + Vector3.up * eyeHeight;
+        Camera cam = Camera.main;
+        Vector3 to = cam != null ? cam.transform.position : player.position + Vector3.up * 0.5f;
+
+        Vector3 dir = to - from;
+        float dist = dir.magnitude;
+        if (dist < 0.01f) return true;
+
+        // check both ways: a ray starting inside a mesh collider (like a tent) passes through its walls
+        // from the inside, so the ray from the player's side is what catches those
+        return !Blocked(from, to) && !Blocked(to, from);
+    }
+
+    bool Blocked(Vector3 start, Vector3 end)
+    {
+        Vector3 dir = end - start;
+        float dist = dir.magnitude;
+        if (dist < 0.01f) return false;
+
+        int count = Physics.RaycastNonAlloc(start, dir / dist, sightHits, dist, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            Transform t = sightHits[i].transform;
+            if (t.IsChildOf(transform) || t.IsChildOf(player) || player.IsChildOf(t)) continue;   // ignore self and the player
+            return true;   // something else is in the way
+        }
+        return false;
     }
 
     void FindPlayer()
