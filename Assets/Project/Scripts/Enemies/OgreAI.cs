@@ -1,33 +1,49 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
-using System.Collections;
 
-// Boss: for now it only chases the player
+// Boss: chases the player, punches, and kneels when its leg is broken
 public class OgreAI : MonoBehaviour
 {
+    [Header("Movement")]
     public float moveSpeed = 2.5f;
-    public float punchRange = 3.5f;
-    public bool active = true;   // can be turned off until the fight starts
-
-    public Transform body; // tilts to show the punch incoming
-    public int punchDamage = 25; 
-    public float windUpTime = 1f; // warning time so the player can dodge
-    public float recoverTime = 1.5f; // pause after a punch
     public float turnSpeed = 3f;
+    public bool active = true;       // can be turned off until the fight starts
 
-    Health playerHealth;
-    bool punching;
+    [Header("Punch")]
+    public Transform body;           // tilts to show the punch coming
+    public float punchRange = 3.5f;
+    public int punchDamage = 25;
+    public float windUpTime = 1f;    // warning time so the player can dodge
+    public float recoverTime = 1.5f; // pause after a punch
+
+    [Header("Weak points")]
+    public Health leg;
+    public Health eye;
+    public float kneelTime = 8f;     // how long the eye can be hit
+    public float kneelDrop = 1.2f;   // how far it sinks when kneeling
+    public int roundsToKill = 3;
 
     NavMeshAgent agent;
     Transform player;
+    Health playerHealth;
+    Health bossHealth;
+    bool punching;
+    bool kneeling;
 
     void Start()
     {
         agent = GetComponent<NavMeshAgent>();
         agent.speed = moveSpeed;
         agent.stoppingDistance = punchRange - 0.5f;   // stop a bit inside punching range
+
+        bossHealth = GetComponent<Health>();
+        eye.GetComponent<Collider>().enabled = false;   // eye is protected while standing
+        leg.OnDeath.AddListener(OnLegBroken);
+        bossHealth.OnDeath.AddListener(Die);
     }
 
+    // called from a UnityEvent, for example when the bridge cutscene ends
     public void StartFight()
     {
         active = true;
@@ -35,10 +51,11 @@ public class OgreAI : MonoBehaviour
 
     void Update()
     {
+        if (bossHealth.IsDead || kneeling) return;
         if (!active || GameManager.CutsceneActive) return;
         if (!agent.isOnNavMesh) return;   // avoids errors if it isn't on the NavMesh
 
-                // the player spawns after the scene starts, so keep looking until found
+        // the player spawns after the scene starts, so keep looking until found
         if (player == null)
         {
             GameObject p = GameObject.FindWithTag("Player");
@@ -61,7 +78,7 @@ public class OgreAI : MonoBehaviour
         }
     }
 
-        IEnumerator Punch()
+    IEnumerator Punch()
     {
         punching = true;
         body.localRotation = Quaternion.Euler(-20f, 0f, 0f);   // lean back
@@ -88,6 +105,51 @@ public class OgreAI : MonoBehaviour
         punching = false;
     }
 
+    void OnLegBroken()
+    {
+        StopAllCoroutines();   // cancels a punch in progress
+        punching = false;
+        StartCoroutine(Kneel());
+    }
+
+    IEnumerator Kneel()
+    {
+        kneeling = true;
+        agent.isStopped = true;
+
+        Vector3 drop = Vector3.down * kneelDrop;
+        body.localRotation = Quaternion.identity;
+        body.localPosition += drop;
+        eye.transform.localPosition += drop;
+        eye.GetComponent<Collider>().enabled = true;
+
+        // wait until the eye is destroyed or time runs out
+        for (float t = 0; t < kneelTime && !eye.IsDead; t += Time.deltaTime)
+            yield return null;
+
+        eye.GetComponent<Collider>().enabled = false;
+
+        // losing the eye takes away one round's worth of boss health
+        if (eye.IsDead)
+            bossHealth.TakeDamage(Mathf.CeilToInt((float)bossHealth.maxHealth / roundsToKill));
+
+        if (bossHealth.IsDead) yield break;   // stay down
+
+        // stand back up and reset the weak points
+        body.localPosition -= drop;
+        eye.transform.localPosition -= drop;
+        leg.Revive();
+        eye.Revive();
+        kneeling = false;
+    }
+
+    void Die()
+    {
+        agent.enabled = false;
+        transform.Rotate(-90f, 0f, 0f);   // placeholder: fall over backwards
+        foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
+    }
+
     // distance to the player, ignoring height
     float FlatDistance()
     {
@@ -95,6 +157,4 @@ public class OgreAI : MonoBehaviour
         offset.y = 0f;
         return offset.magnitude;
     }
-
-    
 }

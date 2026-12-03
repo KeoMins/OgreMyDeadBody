@@ -392,13 +392,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OgreAI
   moveSpeed: 2.5
-  punchRange: 3.5
+  turnSpeed: 3
   active: 1
   body: {fileID: 1683129534}
+  punchRange: 3.5
   punchDamage: 25
   windUpTime: 1
   recoverTime: 1.5
-  turnSpeed: 3
+  leg: {fileID: 325330676}
+  eye: {fileID: 719510598}
+  kneelTime: 8
+  kneelDrop: 1.2
+  roundsToKill: 3
 --- !u!1001 &684450130
 PrefabInstance:
   m_ObjectHideFlags: 0
