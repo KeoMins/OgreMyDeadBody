@@ -394,6 +394,11 @@ MonoBehaviour:
   moveSpeed: 2.5
   punchRange: 3.5
   active: 1
+  body: {fileID: 1683129534}
+  punchDamage: 25
+  windUpTime: 1
+  recoverTime: 1.5
+  turnSpeed: 3
 --- !u!1001 &684450130
 PrefabInstance:
   m_ObjectHideFlags: 0
