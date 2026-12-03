@@ -238,6 +238,7 @@ public class MobAI : MonoBehaviour
             FlatDistance(transform.position, player.position) <= attackRange + 0.75f)
         {
             playerHealth.TakeDamage(attackDamage);
+            CameraShake.Shake(0.2f, 0.06f);
             
         }
 

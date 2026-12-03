@@ -24,6 +24,10 @@ public class OgreAI : MonoBehaviour
     public float kneelDrop = 1.2f;   // how far it sinks when kneeling
     public int roundsToKill = 3;
 
+    [Header("Stomp")]
+    public float stompInterval = 0.8f;   // seconds between footstep shakes
+    float nextStomp;
+
     NavMeshAgent agent;
     Transform player;
     Health playerHealth;
@@ -75,6 +79,12 @@ public class OgreAI : MonoBehaviour
         {
             agent.isStopped = false;
             agent.SetDestination(player.position);
+
+            if (agent.velocity.magnitude > 0.5f && Time.time >= nextStomp)
+            {
+                CameraShake.Shake(0.15f, 0.04f);
+                nextStomp = Time.time + stompInterval;
+            }
         }
     }
 
@@ -93,6 +103,8 @@ public class OgreAI : MonoBehaviour
         }
 
         body.localRotation = Quaternion.Euler(25f, 0f, 0f);    // slam forward
+
+        CameraShake.Shake(0.3f, 0.12f);
 
         // only hits if the player is still close and in front
         Vector3 toPlayer = player.position - transform.position;
@@ -115,6 +127,9 @@ public class OgreAI : MonoBehaviour
     IEnumerator Kneel()
     {
         kneeling = true;
+
+        CameraShake.Shake(0.4f, 0.1f);
+        
         agent.isStopped = true;
 
         Vector3 drop = Vector3.down * kneelDrop;
