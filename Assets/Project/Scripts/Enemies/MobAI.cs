@@ -238,7 +238,7 @@ public class MobAI : MonoBehaviour
             FlatDistance(transform.position, player.position) <= attackRange + 0.75f)
         {
             playerHealth.TakeDamage(attackDamage);
-            Debug.Log("Player health: " + playerHealth.CurrentHealth);
+            
         }
 
         // let the rest of the swing play out before moving again
@@ -259,10 +259,4 @@ public class MobAI : MonoBehaviour
         Destroy(gameObject, corpseSeconds);
     }
 
-    // temporary, for testing: right-click the component in Play mode
-    [ContextMenu("Test Damage")]
-    void TestDamage()
-    {
-        myHealth.TakeDamage(10);
-    }
 }
