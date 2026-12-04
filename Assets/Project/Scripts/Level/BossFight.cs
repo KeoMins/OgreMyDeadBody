@@ -76,7 +76,7 @@ public class BossFight : MonoBehaviour
         }
 
         ogre.active = false;                 // wakes up when the bridge breaks
-        StartCoroutine(RoarAfter(1.5f));     // a roar from deeper in the cave as the player arrives (after the fade-in)
+        StartCoroutine(RoarAfter(1.5f));     // a faint, distant roar as the player arrives (after the fade-in)
         ogreHealth = ogre.GetComponent<Health>();
         ogreHealth.OnDeath.AddListener(OnOgreDied);
         cutscene.onBridgeBroken.AddListener(StartFight);        // the ogre waits by itself while the camera is away
@@ -92,7 +92,7 @@ public class BossFight : MonoBehaviour
     IEnumerator RoarAfter(float seconds)
     {
         yield return new WaitForSeconds(seconds);
-        if (ogreHealth != null && !ogreHealth.IsDead) AudioManager.Play("OgreIntroRoar", 0.7f);
+        if (ogreHealth != null && !ogreHealth.IsDead) AudioManager.Play("OgreIntroRoar", 0.3f);
     }
 
     IEnumerator AddFightLight()
