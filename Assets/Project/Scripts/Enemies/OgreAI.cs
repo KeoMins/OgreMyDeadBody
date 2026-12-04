@@ -11,7 +11,7 @@ public class OgreAI : MonoBehaviour
     public bool active = true;       // can be turned off until the fight starts
 
     [Header("Punch")]
-    public Transform body;           // tilts to show the punch coming
+    public Transform body;           // hitbox lowers after Ogre kneels
     public float punchRange = 3.5f;
     public int punchDamage = 25;
     public float windUpTime = 1f;    // warning time so the player can dodge
@@ -35,6 +35,8 @@ public class OgreAI : MonoBehaviour
     bool punching;
     bool kneeling;
 
+    Animator animator;
+
     void Start()
     {
         agent = GetComponent<NavMeshAgent>();
@@ -42,6 +44,7 @@ public class OgreAI : MonoBehaviour
         agent.stoppingDistance = punchRange - 0.5f;   // stop a bit inside punching range
 
         bossHealth = GetComponent<Health>();
+        animator = GetComponentInChildren<Animator>(); // model child
         eye.GetComponent<Collider>().enabled = false;   // eye is protected while standing
         leg.OnDeath.AddListener(OnLegBroken);
         bossHealth.OnDeath.AddListener(Die);
@@ -55,6 +58,10 @@ public class OgreAI : MonoBehaviour
 
     void Update()
     {
+
+        // switch between idle and walk animation
+        animator.SetFloat("Speed", agent.velocity.magnitude);
+
         if (bossHealth.IsDead || kneeling) return;
         if (!active || GameManager.CutsceneActive) return;
         if (!agent.isOnNavMesh) return;   // avoids errors if it isn't on the NavMesh
@@ -73,6 +80,8 @@ public class OgreAI : MonoBehaviour
         if (FlatDistance() <= punchRange && !playerHealth.IsDead)
         {
             agent.isStopped = true;
+            agent.velocity = Vector3.zero; // stops sliding immediately
+
             StartCoroutine(Punch());
         }
         else
@@ -91,7 +100,7 @@ public class OgreAI : MonoBehaviour
     IEnumerator Punch()
     {
         punching = true;
-        body.localRotation = Quaternion.Euler(-20f, 0f, 0f);   // lean back
+        animator.SetTrigger("Punch");
 
         // slowly turn toward the player during the wind-up
         for (float t = 0; t < windUpTime; t += Time.deltaTime)
@@ -102,7 +111,6 @@ public class OgreAI : MonoBehaviour
             yield return null;
         }
 
-        body.localRotation = Quaternion.Euler(25f, 0f, 0f);    // slam forward
 
         CameraShake.Shake(0.3f, 0.12f);
 
@@ -113,12 +121,14 @@ public class OgreAI : MonoBehaviour
             playerHealth.TakeDamage(punchDamage);
 
         yield return new WaitForSeconds(recoverTime);
-        body.localRotation = Quaternion.identity;
         punching = false;
     }
 
     void OnLegBroken()
     {
+
+        animator.ResetTrigger("Punch"); // for a punch that is cut off it forgets
+
         StopAllCoroutines();   // cancels a punch in progress
         punching = false;
         StartCoroutine(Kneel());
@@ -128,12 +138,13 @@ public class OgreAI : MonoBehaviour
     {
         kneeling = true;
 
+        animator.SetBool("Kneeling", true);
+
         CameraShake.Shake(0.4f, 0.1f);
         
         agent.isStopped = true;
 
         Vector3 drop = Vector3.down * kneelDrop;
-        body.localRotation = Quaternion.identity;
         body.localPosition += drop;
         eye.transform.localPosition += drop;
         eye.GetComponent<Collider>().enabled = true;
@@ -156,12 +167,15 @@ public class OgreAI : MonoBehaviour
         leg.Revive();
         eye.Revive();
         kneeling = false;
+
+        animator.SetBool("Kneeling", false);
     }
 
     void Die()
     {
         agent.enabled = false;
-        transform.Rotate(-90f, 0f, 0f);   // placeholder: fall over backwards
+        animator.SetBool("Kneeling", false); // else it kneels again
+        animator.SetTrigger("Die");
         foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
     }
 

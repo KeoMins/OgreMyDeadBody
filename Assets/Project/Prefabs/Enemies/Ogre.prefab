@@ -101,8 +101,8 @@ MonoBehaviour:
   recoverTime: 1.5
   leg: {fileID: 8323189640579289411}
   eye: {fileID: 5730389709675124257}
-  kneelTime: 8
-  kneelDrop: 1.2
+  kneelTime: 10
+  kneelDrop: 1.8
   roundsToKill: 3
   stompInterval: 0.8
 --- !u!1 &7503754630907449073
@@ -350,7 +350,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 0
   serializedVersion: 3
-  m_Radius: 0.5
+  m_Radius: 0.8
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &5730389709675124257
 MonoBehaviour:
@@ -400,7 +400,7 @@ Transform:
   m_GameObject: {fileID: 9191912135886686962}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.5, y: 0.9, z: 0}
+  m_LocalPosition: {x: 0.5, y: 0.9, z: 0.4}
   m_LocalScale: {x: 0.6, y: 0.8, z: 0.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -531,7 +531,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d700e3db5d6574c439a4c09957da97a0, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: -0.15
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d700e3db5d6574c439a4c09957da97a0, type: 3}
       propertyPath: m_LocalPosition.z
