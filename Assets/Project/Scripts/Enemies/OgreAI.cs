@@ -40,6 +40,9 @@ public class OgreAI : MonoBehaviour
     bool punching;
     bool kneeling;
 
+    // true while the ogre is down and can be hurt anywhere (PlayerSword sends every hit to the eye then)
+    public bool IsKneeling => kneeling && bossHealth != null && !bossHealth.IsDead;
+
     Animator animator;
     Renderer eyeRenderer;
     MobHitFlash hitFlash;

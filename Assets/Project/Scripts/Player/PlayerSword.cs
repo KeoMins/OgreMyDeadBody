@@ -104,9 +104,21 @@ public class PlayerSword : MonoBehaviour
 
         // an enemy can have more than one collider, so only hit each Health once per swing
         HashSet<Health> alreadyHit = new HashSet<Health>();
+        bool hitKneelingOgre = false;
 
         foreach (Collider hit in hits)
         {
+            // a kneeling ogre can be hit anywhere (body, leg or eye): that always counts as one hit on its eye
+            OgreAI ogre = hit.GetComponentInParent<OgreAI>();
+            if (ogre != null && ogre.IsKneeling)
+            {
+                if (hitKneelingOgre) continue;
+                hitKneelingOgre = true;
+                ogre.eye.TakeDamage(damage);
+                Debug.Log("Hit " + ogre.name + " for " + damage + " while kneeling");
+                continue;
+            }
+
             Health target = hit.GetComponentInParent<Health>();
             if (target == null || target == myHealth || alreadyHit.Contains(target)) continue;
 
