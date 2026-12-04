@@ -32,7 +32,6 @@ public class OgreAI : MonoBehaviour
     [Header("Stomp")]
     public float stompInterval = 0.8f;   // seconds between footstep shakes
     float nextStomp;
-    float nextHurtSound;    // the hurt sound is 3 s long, so don't restart it on every hit
 
     NavMeshAgent agent;
     Transform player;
@@ -92,12 +91,9 @@ public class OgreAI : MonoBehaviour
             if (current < last)
             {
                 hitFlash.Flash();
-                // only the eye (which can only be hit while the ogre kneels) makes it cry out
-                if (h == eye && Time.time >= nextHurtSound && !bossHealth.IsDead)
-                {
+                // only the eye (which can only be hit while the ogre kneels) makes it cry out, on every hit
+                if (h == eye && !bossHealth.IsDead)
                     AudioManager.PlayAt("OgreTakingDamage", transform.position, 0.5f);
-                    nextHurtSound = Time.time + 1.5f;
-                }
                 if (h == eye && !bossHealth.IsDead) bossHealth.TakeDamage(last - current);
             }
             last = current;
