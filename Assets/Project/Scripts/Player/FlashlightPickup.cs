@@ -52,6 +52,7 @@ public class FlashlightPickup : MonoBehaviour
             if (hand != null)
                 HeldItem.Attach(transform, hand, "HeldFlashlight", heldLength, heldCenter, heldEulerOffset);
 
+            AudioManager.Play("ItemPickup");
             OnPickedUp?.Invoke();
             Destroy(gameObject);
         }

@@ -19,10 +19,20 @@ public class AlcoveSpawner : MonoBehaviour
         StartCoroutine(Run());
     }
 
+    // one sound for both doors, from the middle of them
+    void PlayDoorSound()
+    {
+        Vector3 sum = Vector3.zero;
+        int n = 0;
+        foreach (SwingGate d in doors) if (d != null) { sum += d.transform.position; n++; }
+        if (n > 0) AudioManager.PlayAt("SkeletonDoorOpen", sum / n);
+    }
+
     IEnumerator Run()
     {
         if (puzzle != null) puzzle.Busy = true;
 
+        PlayDoorSound();
         foreach (SwingGate d in doors) if (d != null) d.Open();
         yield return null;                                   // let the doors start moving
         while (AnyMoving()) yield return null;

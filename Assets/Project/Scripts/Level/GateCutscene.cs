@@ -60,7 +60,7 @@ public class GateCutscene : MonoBehaviour
         if (cam == null || gate == null)   // nothing to fly, just open it
         {
             if (barrier != null) barrier.Unlock();
-            if (gate != null) gate.Open();
+            if (gate != null) { AudioManager.PlayAt("GateOpening", gate.transform.position); gate.Open(); }
             yield break;
         }
 
@@ -80,6 +80,7 @@ public class GateCutscene : MonoBehaviour
 
         yield return new WaitForSeconds(pauseBeforeOpen);
         if (barrier != null) barrier.Unlock();
+        AudioManager.PlayAt("GateOpening", gate.transform.position);
         gate.Open();
         yield return null;                       // let the leaves start moving
         while (gate.IsMoving) yield return null;

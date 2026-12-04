@@ -86,6 +86,7 @@ public class RotationPuzzle : MonoBehaviour
 
         if (!PuzzleLogic.IsSolved(steps, solution))
         {
+            AudioManager.Play("WrongAnswer");
             onWrong?.Invoke();
             return;
         }
@@ -94,6 +95,7 @@ public class RotationPuzzle : MonoBehaviour
         Busy = true;   // stays busy: the button is done for good
         foreach (RotatingPillar p in pillars) if (p != null) p.Lock();
         ClearFocus();
+        AudioManager.Play("CorrectAnswer");
         onSolved?.Invoke();
     }
 

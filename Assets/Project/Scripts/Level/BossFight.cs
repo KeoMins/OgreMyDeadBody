@@ -76,6 +76,7 @@ public class BossFight : MonoBehaviour
         }
 
         ogre.active = false;                 // wakes up when the bridge breaks
+        StartCoroutine(RoarAfter(1.5f));     // a faint, distant roar as the player arrives (after the fade-in)
         ogreHealth = ogre.GetComponent<Health>();
         ogreHealth.OnDeath.AddListener(OnOgreDied);
         cutscene.onBridgeBroken.AddListener(StartFight);        // the ogre waits by itself while the camera is away
@@ -84,6 +85,14 @@ public class BossFight : MonoBehaviour
         // once the fire has reached the bowl the whole room is lit: add a light over the platform so the ogre's details show
         CoalTrailFire fire = FindFirstObjectByType<CoalTrailFire>();
         if (fire != null) fire.onFireReachedBowl.AddListener(() => StartCoroutine(AddFightLight()));
+        // the room is lit and the ogre can finally be seen in the middle of it: it roars
+        if (fire != null) fire.onFireReachedBowl.AddListener(() => AudioManager.Play("OgreIntroRoar"));
+    }
+
+    IEnumerator RoarAfter(float seconds)
+    {
+        yield return new WaitForSeconds(seconds);
+        if (ogreHealth != null && !ogreHealth.IsDead) AudioManager.Play("OgreIntroRoar", 0.3f);
     }
 
     IEnumerator AddFightLight()
@@ -229,6 +238,7 @@ public class BossFight : MonoBehaviour
         Coroutine lightFade = null;
         if (gate != null)
         {
+            AudioManager.PlayAt("GateOpening", gate.position);
             for (float t = 0f; t < gateOpenSeconds; t += Time.deltaTime)
             {
                 SetGateAngle(Mathf.SmoothStep(0f, 90f, t / gateOpenSeconds));
@@ -278,6 +288,7 @@ public class BossFight : MonoBehaviour
 
     IEnumerator FadeInExit()
     {
+        AudioManager.PlayAt("ExitLightTurningOn", exitLight != null ? exitLight.transform.position : root.position);
         Color dark = exitGlowMaterial != null ? exitGlowMaterial.color : Color.black;
         for (float t = 0f; t < exitLightFadeSeconds; t += Time.deltaTime)
         {

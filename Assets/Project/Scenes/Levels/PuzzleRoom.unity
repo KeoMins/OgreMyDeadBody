@@ -157,7 +157,7 @@ MonoBehaviour:
     openAngle: -90
     closedRotation: {x: 0, y: 0, z: 0, w: 0}
     targetRotation: {x: 0, y: 0, z: 0, w: 0}
-  openSpeed: 45
+  openSpeed: 16
 --- !u!4 &1804678
 Transform:
   m_ObjectHideFlags: 0

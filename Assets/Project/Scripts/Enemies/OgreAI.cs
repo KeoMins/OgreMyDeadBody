@@ -40,6 +40,9 @@ public class OgreAI : MonoBehaviour
     bool punching;
     bool kneeling;
 
+    // true while the ogre is down and can be hurt anywhere (PlayerSword sends every hit to the eye then)
+    public bool IsKneeling => kneeling && bossHealth != null && !bossHealth.IsDead;
+
     Animator animator;
     Renderer eyeRenderer;
     MobHitFlash hitFlash;
@@ -91,6 +94,9 @@ public class OgreAI : MonoBehaviour
             if (current < last)
             {
                 hitFlash.Flash();
+                // only the eye (which can only be hit while the ogre kneels) makes it cry out, on every hit
+                if (h == eye && !bossHealth.IsDead)
+                    AudioManager.PlayAt("OgreTakingDamage", transform.position, 0.5f);
                 if (h == eye && !bossHealth.IsDead) bossHealth.TakeDamage(last - current);
             }
             last = current;
@@ -148,6 +154,7 @@ public class OgreAI : MonoBehaviour
     {
         punching = true;
         animator.SetTrigger("Punch");
+        AudioManager.PlayAt("OgreAttack", transform.position, 0.5f);
 
         // keep turning toward the player during the wind-up
         for (float t = 0; t < windUpTime; t += Time.deltaTime)
@@ -238,6 +245,7 @@ public class OgreAI : MonoBehaviour
 
     void Die()
     {
+        AudioManager.PlayAt("OgreDying", transform.position);
         if (eyeRenderer != null) eyeRenderer.enabled = false;
         agent.enabled = false;
         animator.SetBool("Kneeling", false); // else it kneels again

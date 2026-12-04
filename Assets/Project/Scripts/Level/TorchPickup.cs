@@ -134,6 +134,7 @@ public class TorchPickup : MonoBehaviour
         foreach (Transform child in transform) child.gameObject.SetActive(false);
 
         Held = root;
+        AudioManager.Play("ItemPickup");
         if (GameManager.Instance != null) GameManager.Instance.hasTorch = true;
         onPickedUp?.Invoke();
         enabled = false;
