@@ -29,7 +29,9 @@ public class RotatingPillar : MonoBehaviour, IPuzzleInteractable
 
     public void Interact()
     {
-        if (CanInteract) StartCoroutine(Turn());
+        if (!CanInteract) return;
+        AudioManager.PlayAt("PillarTurn", transform.position);
+        StartCoroutine(Turn());
     }
 
     System.Collections.IEnumerator Turn()
