@@ -33,7 +33,10 @@ public class PuzzleExit : MonoBehaviour
     {
         Health health = player.GetComponent<Health>();
         if (health != null && health.maxHealth < targetMaxHealth)
+        {
             health.IncreaseMaxHealth(targetMaxHealth - health.maxHealth);
+            AudioManager.Play("HealthIncrease");
+        }
 
         StartCoroutine(Glow(player));
 
