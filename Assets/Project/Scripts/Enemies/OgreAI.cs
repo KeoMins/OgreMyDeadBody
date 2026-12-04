@@ -95,7 +95,7 @@ public class OgreAI : MonoBehaviour
                 // only the eye (which can only be hit while the ogre kneels) makes it cry out
                 if (h == eye && Time.time >= nextHurtSound && !bossHealth.IsDead)
                 {
-                    AudioManager.PlayAt("OgreTakingDamage", transform.position);
+                    AudioManager.PlayAt("OgreTakingDamage", transform.position, 0.5f);
                     nextHurtSound = Time.time + 1.5f;
                 }
                 if (h == eye && !bossHealth.IsDead) bossHealth.TakeDamage(last - current);
@@ -155,7 +155,7 @@ public class OgreAI : MonoBehaviour
     {
         punching = true;
         animator.SetTrigger("Punch");
-        AudioManager.PlayAt("OgreAttack", transform.position);
+        AudioManager.PlayAt("OgreAttack", transform.position, 0.5f);
 
         // keep turning toward the player during the wind-up
         for (float t = 0; t < windUpTime; t += Time.deltaTime)
