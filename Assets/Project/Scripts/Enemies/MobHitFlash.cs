@@ -10,6 +10,7 @@ public class MobHitFlash : MonoBehaviour
     public float flashSeconds = 0.35f;
     public float glowIntensity = 2f;
     public float glowRange = 3f;
+    public float glowHeight = 1.2f;   // local height of the glow light, so big enemies can raise it
 
     Health health;
     Renderer[] renderers;
@@ -36,13 +37,19 @@ public class MobHitFlash : MonoBehaviour
 
         var glowObject = new GameObject("HitGlow");
         glowObject.transform.SetParent(transform, false);
-        glowObject.transform.localPosition = new Vector3(0f, 1.2f, 0f);
+        glowObject.transform.localPosition = new Vector3(0f, glowHeight, 0f);
         glow = glowObject.AddComponent<Light>();
         glow.type = LightType.Point;
         glow.color = flashColor;
         glow.range = glowRange;
         glow.shadows = LightShadows.None;
         glow.enabled = false;
+    }
+
+    // starts a flash without a change in this object's own Health (the ogre calls this when a weak point is hit)
+    public void Flash()
+    {
+        timer = flashSeconds;
     }
 
     void OnHealthChanged(int current, int max)

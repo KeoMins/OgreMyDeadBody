@@ -345,6 +345,23 @@ namespace BossRoom.Tests
         }
 
         [Test]
+        public void BridgeCollapseTrigger_HasTheOgrePrefab_SoBossFightCanSpawnIt()
+        {
+            var comp = Child("BridgeCollapseTrigger").GetComponent("BridgeCollapseCutscene");
+            var prefab = new UnityEditor.SerializedObject(comp).FindProperty("ogrePrefab").objectReferenceValue as GameObject;
+            Assert.IsNotNull(prefab, "ogrePrefab not set");
+            Assert.IsNotNull(prefab.GetComponent("OgreAI"), "ogrePrefab has no OgreAI");
+        }
+
+        [Test]
+        public void ExitReveal_PartsExistForBossFight()
+        {
+            foreach (var n in new[] { "ExitSeal", "ExitOpening", "ExitCorridor", "ExitBridge" })
+                Assert.IsNotNull(Child(n), $"BossFight needs {n}");
+            Assert.IsNotNull(Child("ExitOpening").Find("ExitLight"), "BossFight needs ExitOpening/ExitLight");
+        }
+
+        [Test]
         public void ExitLedge_IsNoWiderThanTheExitOpening()
         {
             int S = BossRoomLayout.DomeSegments(s);
@@ -438,7 +455,12 @@ namespace BossRoom.Tests
             var corridor = Child("ExitCorridor");
             Assert.IsNotNull(corridor);
             var cb = BoundsOf(corridor.gameObject);
-            Assert.Greater(cb.min.z, s.domeRadius - 2f);
+            // The mouth is cut into the dome wall: its top corners (profile row 2, 3 cells wide) sit where the dome has
+            // already curved in, so the corridor starts there, not at the floor radius.
+            float cell = 2f * Mathf.PI / BossRoomLayout.DomeSegments(s);
+            float mouthTopZ = BossRoomLayout.DomeProfile(s)[2].x * Mathf.Cos(1.5f * cell);
+            Assert.GreaterOrEqual(cb.min.z, mouthTopZ - 0.05f, "corridor must not reach back into the room");
+            Assert.Less(cb.min.z, s.domeRadius, "corridor starts at the dome wall");
             Assert.GreaterOrEqual(cb.size.z, 6f);
             Physics.SyncTransforms();
             Assert.IsTrue(Physics.Raycast(new Vector3(0f, 2f, cb.max.z - 4f), Vector3.forward, out var hit, 10f), "far end must be closed");

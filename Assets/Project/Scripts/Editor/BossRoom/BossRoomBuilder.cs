@@ -17,6 +17,7 @@ namespace BossRoom
         const string PlayerPrefabGuid = "9fbdf617e2e314fc1ace7427ed4ea90e";
         const string SwordModelGuid = "9891eec797d45634dbf057ab61a81d15";
         const string FlashlightModelGuid = "74b1d93aeb749c845bb0f4aed171c8ea";
+        const string OgrePrefabGuid = "ac86b113e0aa444e3b43e63c870fd2a2";      // Prefabs/Enemies/Ogre.prefab
         const string GameManagerGuid = "58e7cbc36f93c424cb09c6b76d0b5787";
         // LowPolyDungeonFree pack
         const string BrazierPrefabGuid = "d50cff86a2e6a8d474d99ffe34f79fd4";   // SM_LPD_Light_BrazierTripodUnlit_01
@@ -70,7 +71,7 @@ namespace BossRoom
             var wood = Mat("BossRoom_Wood", new Color(0.35f, 0.22f, 0.11f), false);
             var coal = Mat("BossRoom_Coal", new Color(0.06f, 0.05f, 0.05f), false);
             var oil = Mat("BossRoom_Oil", new Color(0.03f, 0.03f, 0.04f), false);
-            Mat("BossRoom_ExitGlow", new Color(1f, 0.93f, 0.7f), true); // not used yet: swap onto ExitOpening when the ogre dies
+            Mat("BossRoom_ExitGlow", new Color(1f, 0.93f, 0.7f), true); // BossFight lights ExitOpening with this colour when the ogre dies
             var exitDark = Mat("BossRoom_ExitDark", new Color(0.02f, 0.02f, 0.02f), false);
 
             // Dome grid is shared by the dome mesh and the tunnel mouth so their edges match exactly.
@@ -182,8 +183,8 @@ namespace BossRoom
             exit.localRotation = Quaternion.Euler(75f - slopeDown, 0f, 0f);
 
             // Exit: fully enclosed. A closed, dark corridor sits behind the opening in the dome wall, and ExitSeal (the dome's
-            // own wall cells, put back) closes the opening, so nothing shows through. When the ogre dies: remove ExitSeal,
-            // swap ExitOpening's material to BossRoom_ExitGlow and switch on ExitLight.
+            // own wall cells, put back) closes the opening, so nothing shows through. When the ogre dies, BossFight removes ExitSeal,
+            // makes ExitOpening glow, switches on ExitLight and adds the WinTrigger at the end of the corridor.
             const float corridorLength = 8f;
             var exitMouth = new[] { dome[0, half - 1], dome[0, half + 2], dome[2, half + 2], dome[2, half - 1] };
             var corridor = Extrude(s, exitMouth, Vector3.forward, corridorLength, false, 0);
@@ -305,6 +306,7 @@ namespace BossRoom
             {
                 var cso = new SerializedObject(cutscene);
                 cso.FindProperty("bridge").objectReferenceValue = root.transform.Find("EntryBridge");
+                cso.FindProperty("ogrePrefab").objectReferenceValue = LoadByGuid(OgrePrefabGuid); // BossFight spawns it on the platform
                 cso.ApplyModifiedPropertiesWithoutUndo();
             }
 
