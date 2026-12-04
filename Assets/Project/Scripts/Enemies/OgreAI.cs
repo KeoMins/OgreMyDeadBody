@@ -32,7 +32,6 @@ public class OgreAI : MonoBehaviour
     [Header("Stomp")]
     public float stompInterval = 0.8f;   // seconds between footstep shakes
     float nextStomp;
-    AudioSource stepLoop;       // the footstep sound, running only while it walks
     float nextHurtSound;    // the hurt sound is 3 s long, so don't restart it on every hit
 
     NavMeshAgent agent;
@@ -93,7 +92,8 @@ public class OgreAI : MonoBehaviour
             if (current < last)
             {
                 hitFlash.Flash();
-                if (Time.time >= nextHurtSound && !bossHealth.IsDead)
+                // only the eye (which can only be hit while the ogre kneels) makes it cry out
+                if (h == eye && Time.time >= nextHurtSound && !bossHealth.IsDead)
                 {
                     AudioManager.PlayAt("OgreTakingDamage", transform.position);
                     nextHurtSound = Time.time + 1.5f;
@@ -107,7 +107,6 @@ public class OgreAI : MonoBehaviour
     // called from a UnityEvent, for example when the bridge cutscene ends
     public void StartFight()
     {
-        if (!active) AudioManager.PlayAt("OgreIntroRoar", transform.position);
         active = true;
     }
 
@@ -116,8 +115,6 @@ public class OgreAI : MonoBehaviour
 
         // switch between idle and walk animation
         animator.SetFloat("Speed", agent.velocity.magnitude);
-        UpdateFootsteps(!bossHealth.IsDead && !kneeling && !punching && agent.isActiveAndEnabled && agent.isOnNavMesh
-                        && agent.velocity.magnitude > 0.5f);
 
         if (bossHealth.IsDead || kneeling) return;
         if (!active || GameManager.CutsceneActive) return;
@@ -183,18 +180,6 @@ public class OgreAI : MonoBehaviour
             yield return null;
         }
         punching = false;
-    }
-
-    // the footstep sound loops while the ogre walks and fades out when it stops
-    void UpdateFootsteps(bool walking)
-    {
-        if (walking && stepLoop == null) stepLoop = AudioManager.Loop("OgreFootsteps", transform);
-        else if (!walking && stepLoop != null) { AudioManager.StopLoop(stepLoop, 0.3f); stepLoop = null; }
-    }
-
-    void OnDestroy()
-    {
-        if (stepLoop != null) AudioManager.StopLoop(stepLoop, 0.1f);
     }
 
     void FacePlayer()

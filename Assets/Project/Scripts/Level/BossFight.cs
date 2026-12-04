@@ -76,6 +76,7 @@ public class BossFight : MonoBehaviour
         }
 
         ogre.active = false;                 // wakes up when the bridge breaks
+        StartCoroutine(RoarAfter(1.5f));     // a roar from deeper in the cave as the player arrives (after the fade-in)
         ogreHealth = ogre.GetComponent<Health>();
         ogreHealth.OnDeath.AddListener(OnOgreDied);
         cutscene.onBridgeBroken.AddListener(StartFight);        // the ogre waits by itself while the camera is away
@@ -84,6 +85,14 @@ public class BossFight : MonoBehaviour
         // once the fire has reached the bowl the whole room is lit: add a light over the platform so the ogre's details show
         CoalTrailFire fire = FindFirstObjectByType<CoalTrailFire>();
         if (fire != null) fire.onFireReachedBowl.AddListener(() => StartCoroutine(AddFightLight()));
+        // the room is lit and the ogre can finally be seen in the middle of it: it roars
+        if (fire != null) fire.onFireReachedBowl.AddListener(() => AudioManager.Play("OgreIntroRoar"));
+    }
+
+    IEnumerator RoarAfter(float seconds)
+    {
+        yield return new WaitForSeconds(seconds);
+        if (ogreHealth != null && !ogreHealth.IsDead) AudioManager.Play("OgreIntroRoar", 0.7f);
     }
 
     IEnumerator AddFightLight()
