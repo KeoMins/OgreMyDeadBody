@@ -13,16 +13,21 @@ public class OgreAI : MonoBehaviour
     [Header("Punch")]
     public Transform body;           // hitbox lowers after Ogre kneels
     public float punchRange = 3.5f;
-    public int punchDamage = 25;
-    public float windUpTime = 1f;    // warning time so the player can dodge
+    public int punchDamage = 20;
+    public float windUpTime = 0.6f;  // time from the start of the punch animation until the hit lands (match it to the fist)
     public float recoverTime = 1.5f; // pause after a punch
 
     [Header("Weak points")]
     public Health leg;
     public Health eye;
-    public float kneelTime = 8f;     // how long the eye can be hit
+    public float getUpPause = 0.5f;  // pause after standing up before it acts again
+    public float kneelTime = 3f;     // how long the eye can be hit per kneel
     public float kneelDrop = 1.2f;   // how far it sinks when kneeling
-    public int roundsToKill = 3;
+    // Breaking the leg (its health is the number of hits x sword damage) only makes the ogre kneel; it never hurts the ogre.
+    // Only the eye does: the boss's health is the eye's health, and the eye keeps its damage between kneels.
+
+    public float deathSettleSeconds = 5f;   // how long after death the body is kept on the floor
+    public float deathHipsHeight = 0.6f;    // how high the hips are above the floor when it lies down (raise it if it sinks in, lower it if it floats)
 
     [Header("Stomp")]
     public float stompInterval = 0.8f;   // seconds between footstep shakes
@@ -36,6 +41,11 @@ public class OgreAI : MonoBehaviour
     bool kneeling;
 
     Animator animator;
+    Renderer eyeRenderer;
+    MobHitFlash hitFlash;
+    bool settling;
+    float settleUntil;
+    Transform hips;
 
     void Start()
     {
@@ -44,10 +54,47 @@ public class OgreAI : MonoBehaviour
         agent.stoppingDistance = punchRange - 0.5f;   // stop a bit inside punching range
 
         bossHealth = GetComponent<Health>();
+        // the boss bar follows this Health: it is the eye's health, drained as the eye takes damage
+        bossHealth.maxHealth = eye.maxHealth;
+        bossHealth.Heal(bossHealth.maxHealth);
         animator = GetComponentInChildren<Animator>(); // model child
         eye.GetComponent<Collider>().enabled = false;   // eye is protected while standing
+
+        // the weak points are just hitboxes on the model: hide their placeholder shapes
+        Renderer legRenderer = leg.GetComponent<Renderer>();
+        if (legRenderer != null) legRenderer.enabled = false;
+        eyeRenderer = eye.GetComponent<Renderer>();
+        if (eyeRenderer != null) eyeRenderer.enabled = false;
+        // faint red glow whenever the ogre takes damage: the boss's own Health, the weak points and the body
+        hitFlash = gameObject.AddComponent<MobHitFlash>();
+        hitFlash.tintStrength = 0.35f;
+        hitFlash.glowIntensity = 3f;
+        hitFlash.glowRange = 7f;
+        hitFlash.glowHeight = 3f;
+        WatchForDamage(leg);
+        WatchForDamage(eye);
+        if (body != null) WatchForDamage(body.GetComponent<Health>());
+
         leg.OnDeath.AddListener(OnLegBroken);
+        eye.OnDeath.AddListener(OnEyeDestroyed);
         bossHealth.OnDeath.AddListener(Die);
+    }
+
+    // flashes the ogre when this Health goes down (not when it is revived).
+    // Damage to the eye also drains the boss bar; the leg only flashes.
+    void WatchForDamage(Health h)
+    {
+        if (h == null) return;
+        int last = h.CurrentHealth;
+        h.OnHealthChanged.AddListener((current, max) =>
+        {
+            if (current < last)
+            {
+                hitFlash.Flash();
+                if (h == eye && !bossHealth.IsDead) bossHealth.TakeDamage(last - current);
+            }
+            last = current;
+        });
     }
 
     // called from a UnityEvent, for example when the bridge cutscene ends
@@ -102,12 +149,10 @@ public class OgreAI : MonoBehaviour
         punching = true;
         animator.SetTrigger("Punch");
 
-        // slowly turn toward the player during the wind-up
+        // keep turning toward the player during the wind-up
         for (float t = 0; t < windUpTime; t += Time.deltaTime)
         {
-            Vector3 direction = player.position - transform.position;
-            direction.y = 0f;
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), turnSpeed * Time.deltaTime);
+            FacePlayer();
             yield return null;
         }
 
@@ -120,18 +165,38 @@ public class OgreAI : MonoBehaviour
         if (FlatDistance() <= punchRange + 0.5f && Vector3.Angle(transform.forward, toPlayer) < 45f)
             playerHealth.TakeDamage(punchDamage);
 
-        yield return new WaitForSeconds(recoverTime);
+        // keep the eyes on the player during the pause after the punch too
+        for (float t = 0; t < recoverTime; t += Time.deltaTime)
+        {
+            FacePlayer();
+            yield return null;
+        }
         punching = false;
     }
 
+    void FacePlayer()
+    {
+        Vector3 direction = player.position - transform.position;
+        direction.y = 0f;
+        if (direction.sqrMagnitude < 0.001f) return;
+        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), turnSpeed * Time.deltaTime);
+    }
+
+    // the leg is broken: kneel
     void OnLegBroken()
     {
+        if (kneeling || bossHealth.IsDead) return;
 
         animator.ResetTrigger("Punch"); // for a punch that is cut off it forgets
-
-        StopAllCoroutines();   // cancels a punch in progress
+        StopAllCoroutines();            // cancels a punch in progress
         punching = false;
         StartCoroutine(Kneel());
+    }
+
+    void OnEyeDestroyed()
+    {
+        // the eye is the ogre's life: when it is gone the ogre is dead, whatever the bar says
+        if (!bossHealth.IsDead) bossHealth.TakeDamage(bossHealth.CurrentHealth);
     }
 
     IEnumerator Kneel()
@@ -141,42 +206,76 @@ public class OgreAI : MonoBehaviour
         animator.SetBool("Kneeling", true);
 
         CameraShake.Shake(0.4f, 0.1f);
-        
-        agent.isStopped = true;
+
+        // an agent that is not on the NavMesh throws here, which used to leave the ogre kneeling forever
+        if (agent.isActiveAndEnabled && agent.isOnNavMesh) agent.isStopped = true;
 
         Vector3 drop = Vector3.down * kneelDrop;
         body.localPosition += drop;
         eye.transform.localPosition += drop;
         eye.GetComponent<Collider>().enabled = true;
 
-        // wait until the eye is destroyed or time runs out
+        // the eye stays open until it is destroyed or time runs out
         for (float t = 0; t < kneelTime && !eye.IsDead; t += Time.deltaTime)
             yield return null;
 
         eye.GetComponent<Collider>().enabled = false;
-
-        // losing the eye takes away one round's worth of boss health
-        if (eye.IsDead)
-            bossHealth.TakeDamage(Mathf.CeilToInt((float)bossHealth.maxHealth / roundsToKill));
+        if (eyeRenderer != null) eyeRenderer.enabled = false;
 
         if (bossHealth.IsDead) yield break;   // stay down
 
-        // stand back up and reset the weak points
+        // stand back up; the leg heals so it can be broken again (the eye keeps its damage)
         body.localPosition -= drop;
         eye.transform.localPosition -= drop;
         leg.Revive();
-        eye.Revive();
-        kneeling = false;
 
         animator.SetBool("Kneeling", false);
+
+        // a short pause while it gets up before it can chase or punch again
+        yield return new WaitForSeconds(getUpPause);
+        kneeling = false;
     }
 
     void Die()
     {
+        if (eyeRenderer != null) eyeRenderer.enabled = false;
         agent.enabled = false;
         animator.SetBool("Kneeling", false); // else it kneels again
         animator.SetTrigger("Die");
         foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
+        hips = FindHips();
+        if (hips == null) Debug.LogWarning("OgreAI: no hips bone found, so the body can't be put on the floor.");
+        else Debug.Log("OgreAI: death settle. hips height above floor now = " + (hips.position.y - transform.position.y) + ", target = " + deathHipsHeight);
+        settleUntil = Time.time + deathSettleSeconds;
+        settling = true;
+    }
+
+    // The death animation can leave the model hanging in the air. For a few seconds after death, every frame (after the
+    // animation has been applied, before drawing) the model is moved so its hips sit deathHipsHeight above the floor,
+    // which is where this object stands. Then the animator is switched off so the pose stays put.
+    void LateUpdate()
+    {
+        if (!settling) return;
+
+        if (Time.time >= settleUntil)
+        {
+            settling = false;
+            animator.enabled = false;
+            return;
+        }
+
+        if (hips == null) { settling = false; return; }
+        float target = transform.position.y + deathHipsHeight;
+        animator.transform.position += Vector3.down * (hips.position.y - target);
+    }
+
+    Transform FindHips()
+    {
+        Transform h = animator.GetBoneTransform(HumanBodyBones.Hips);   // null unless the model is a humanoid rig
+        if (h != null) return h;
+        foreach (Transform t in animator.GetComponentsInChildren<Transform>())
+            if (t.name.ToLowerInvariant().Contains("hips")) return t;
+        return null;
     }
 
     // distance to the player, ignoring height

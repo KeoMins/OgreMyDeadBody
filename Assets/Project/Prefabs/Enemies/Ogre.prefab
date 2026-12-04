@@ -72,7 +72,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 251f98cbab02a42aaae241a70dfcd03a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 300
+  maxHealth: 500
   OnHealthChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -96,14 +96,14 @@ MonoBehaviour:
   active: 1
   body: {fileID: 3735477612845306633}
   punchRange: 3.5
-  punchDamage: 25
-  windUpTime: 1
+  punchDamage: 20
+  windUpTime: 0.6
   recoverTime: 1.5
   leg: {fileID: 8323189640579289411}
   eye: {fileID: 5730389709675124257}
-  kneelTime: 10
+  kneelTime: 3
+  getUpPause: 0.5
   kneelDrop: 1.8
-  roundsToKill: 3
   stompInterval: 0.8
 --- !u!1 &7503754630907449073
 GameObject:
@@ -289,7 +289,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7647344383044903915}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -364,7 +364,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 251f98cbab02a42aaae241a70dfcd03a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 50
+  maxHealth: 500
   OnHealthChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -421,7 +421,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9191912135886686962}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1

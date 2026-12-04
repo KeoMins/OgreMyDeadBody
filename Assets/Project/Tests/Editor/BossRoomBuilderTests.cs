@@ -345,6 +345,23 @@ namespace BossRoom.Tests
         }
 
         [Test]
+        public void BridgeCollapseTrigger_HasTheOgrePrefab_SoBossFightCanSpawnIt()
+        {
+            var comp = Child("BridgeCollapseTrigger").GetComponent("BridgeCollapseCutscene");
+            var prefab = new UnityEditor.SerializedObject(comp).FindProperty("ogrePrefab").objectReferenceValue as GameObject;
+            Assert.IsNotNull(prefab, "ogrePrefab not set");
+            Assert.IsNotNull(prefab.GetComponent("OgreAI"), "ogrePrefab has no OgreAI");
+        }
+
+        [Test]
+        public void ExitReveal_PartsExistForBossFight()
+        {
+            foreach (var n in new[] { "ExitSeal", "ExitOpening", "ExitCorridor", "ExitBridge" })
+                Assert.IsNotNull(Child(n), $"BossFight needs {n}");
+            Assert.IsNotNull(Child("ExitOpening").Find("ExitLight"), "BossFight needs ExitOpening/ExitLight");
+        }
+
+        [Test]
         public void ExitLedge_IsNoWiderThanTheExitOpening()
         {
             int S = BossRoomLayout.DomeSegments(s);

@@ -7,7 +7,8 @@ using UnityEngine.Events;
 // When the player steps in: the camera leaves the player, looks back at the bridge they just crossed,
 // the bridge breaks and falls, then the camera returns to the player.
 //
-// Hook-up: nothing required. On Bridge Broken / On Cutscene Ended -> start the ogre fight, etc.
+// Hook-up: nothing required. BossFight is added automatically: it spawns the Ogre Prefab on the platform, starts the fight
+// when the bridge breaks, and opens the exit when the ogre dies. On Bridge Broken / On Cutscene Ended are free for extra hooks.
 // Inspector:
 //   Bridge        the bridge object (the scene object or the prefab you swap in later). Every renderer under it
 //                 becomes a piece that falls; every collider under it is turned off so nobody can walk on it.
@@ -21,6 +22,15 @@ public class BridgeCollapseCutscene : MonoBehaviour
     public Transform cameraPoint;
     public UnityEvent onBridgeBroken;
     public UnityEvent onCutsceneEnded;
+
+    [Tooltip("The boss spawned on the middle platform by BossFight. Leave empty if you place an Ogre in the scene yourself.")]
+    public GameObject ogrePrefab;
+
+    [Header("Victory screen (shown at the exit once the ogre is dead)")]
+    public string winTitle = "You've escaped the ogre's cave!";
+    public float winTitleSize = 90f;     // text shrinks to fit if it is too wide for the screen
+    public string winHint = "Press Enter to return to the main menu";
+    public float winHintSize = 32f;
 
     [Header("Timing (seconds)")]
     public float travelSeconds = 1.5f;       // camera flight to the bridge and back
@@ -50,6 +60,8 @@ public class BridgeCollapseCutscene : MonoBehaviour
     {
         // the invisible gate and chasm wall that keep the fight fair (see BossRoomGuards); added here so the scene needs no setup
         if (GetComponent<BossRoomGuards>() == null) gameObject.AddComponent<BossRoomGuards>();
+        // the ogre, its health bar, the exit reveal and the win trigger (see BossFight)
+        if (GetComponent<BossFight>() == null) gameObject.AddComponent<BossFight>();
     }
 
     void OnTriggerEnter(Collider other)
@@ -66,6 +78,7 @@ public class BridgeCollapseCutscene : MonoBehaviour
         {
             if (bridge != null) StartCoroutine(BreakBridge());
             onBridgeBroken?.Invoke();
+            onCutsceneEnded?.Invoke();
             yield break;
         }
 
