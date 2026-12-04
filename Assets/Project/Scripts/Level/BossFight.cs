@@ -229,6 +229,7 @@ public class BossFight : MonoBehaviour
         Coroutine lightFade = null;
         if (gate != null)
         {
+            AudioManager.PlayAt("GateOpening", gate.position);
             for (float t = 0f; t < gateOpenSeconds; t += Time.deltaTime)
             {
                 SetGateAngle(Mathf.SmoothStep(0f, 90f, t / gateOpenSeconds));
@@ -278,6 +279,7 @@ public class BossFight : MonoBehaviour
 
     IEnumerator FadeInExit()
     {
+        AudioManager.PlayAt("ExitLightTurningOn", exitLight != null ? exitLight.transform.position : root.position);
         Color dark = exitGlowMaterial != null ? exitGlowMaterial.color : Color.black;
         for (float t = 0f; t < exitLightFadeSeconds; t += Time.deltaTime)
         {

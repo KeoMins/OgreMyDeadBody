@@ -88,6 +88,7 @@ public class BrazierThrow : MonoBehaviour
         Destroy(torch);
 
         // the brazier catches
+        AudioManager.PlayAt("FireWhoosh", throwTarget.position);
         FireEffects.Spawn(firePrefab, throwTarget, brazierFireScale);
         if (brazierLight != null) StartCoroutine(FireEffects.FadeIn(brazierLight, lightFadeSeconds, brazierLightScale));
         onBrazierLit?.Invoke();

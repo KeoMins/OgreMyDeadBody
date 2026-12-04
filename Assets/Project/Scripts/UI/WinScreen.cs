@@ -26,6 +26,7 @@ public class WinScreen : MonoBehaviour
         GameManager.CutsceneActive = true;   // blocks player input and the pause menu
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        AudioManager.Play("VictoryChime");
 
         var go = new GameObject("WinScreen");
         var canvas = go.AddComponent<Canvas>();
