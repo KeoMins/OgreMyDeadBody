@@ -85,6 +85,7 @@ public class AudioManager : MonoBehaviour
         }
         foreach (var clip in Resources.LoadAll<AudioClip>(MusicFolder))
             music[clip.name.ToLowerInvariant()] = clip;
+        Debug.Log("AudioManager: loaded " + sfx.Count + " sound effects and " + music.Count + " music tracks");   // TEMP: remove once sound is confirmed
     }
 
     AudioSource NewSource(string name, bool spatial)
@@ -129,6 +130,7 @@ public class AudioManager : MonoBehaviour
         var m = Instance;
         var clip = m.Pick(name);
         if (clip == null) return;
+        Debug.Log("AudioManager: playing " + clip.name + " (listener present: " + (FindFirstObjectByType<AudioListener>() != null) + ", paused: " + AudioListener.pause + ", volume: " + AudioListener.volume + ")");   // TEMP
         m.ui.pitch = Vary(pitchVariance);
         m.ui.PlayOneShot(clip, volume * SfxVolume * MasterVolume);
     }

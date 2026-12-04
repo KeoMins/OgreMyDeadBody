@@ -54,6 +54,7 @@ public class SwordPickup : MonoBehaviour
             if (hand != null)
                 HeldItem.Attach(transform, hand, "HeldSword", heldLength, heldCenter, heldEulerOffset, heldGlow, true);
 
+            AudioManager.Play("ItemPickup");
             OnPickedUp?.Invoke();
             Destroy(gameObject);
         }
