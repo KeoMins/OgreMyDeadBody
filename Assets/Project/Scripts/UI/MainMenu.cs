@@ -20,7 +20,11 @@ public class MainMenu : MonoBehaviour
 
     public void QuitGame()
     {
+    #if UNITY_EDITOR
+        // Application.Quit does nothing in the editor, so stop play mode instead
+        UnityEditor.EditorApplication.isPlaying = false;
+    #else
         Application.Quit();
-        Debug.Log("Quit pressed");   // does nothing in the editor
+    #endif
     }
 }
