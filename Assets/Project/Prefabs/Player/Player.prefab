@@ -106,6 +106,7 @@ GameObject:
   - component: {fileID: 272752746111870971}
   - component: {fileID: 272752746111870999}
   - component: {fileID: 272752746111871000}
+  - component: {fileID: 1611606487545533674}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -173,6 +174,9 @@ MonoBehaviour:
   cameraHolder: {fileID: 3475780006554248368}
   mouseSensitivity: 0.2
   maxLookAngle: 85
+  inputLocked: 0
+  walkStride: 2.2
+  sprintStride: 2.8
 --- !u!114 &2565582103836147656
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -212,6 +216,8 @@ MonoBehaviour:
   hitRadius: 0.8
   swingTime: 0.3
   cooldown: 0.5
+  upgradedDamage: 40
+  upgradedGlow: {r: 1.25, g: 2, b: 2.5, a: 2.5}
 --- !u!114 &272752746111870971
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -226,6 +232,53 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerFlashlight
   flashlight: {fileID: 7711333688399881726}
   hasFlashlight: 0
+  autoDim: 1
+  fullPowerDistance: 8
+  minPower: 0.002
+  probeRadius: 0.5
+  dimSpeed: 12
+  dimMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  minLitRadius: 1.6
+  maxSpotAngle: 140
+--- !u!114 &272752746111870999
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7034449363921231549}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 080973129e4e467f91701bb995414d18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStartHealth
+  startHealth: 100
+--- !u!114 &272752746111871000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7034449363921231549}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31d045badf524e888038eed51194a473, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerPersistence
+--- !u!114 &1611606487545533674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7034449363921231549}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1b3e2f8a57214ef4a65b34f87567029, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerSounds
 --- !u!1 &7567030508201815054
 GameObject:
   m_ObjectHideFlags: 0
@@ -524,28 +577,3 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!114 &272752746111870999
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7034449363921231549}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 080973129e4e467f91701bb995414d18, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerStartHealth
-  startHealth: 100
---- !u!114 &272752746111871000
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7034449363921231549}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 31d045badf524e888038eed51194a473, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerPersistence
