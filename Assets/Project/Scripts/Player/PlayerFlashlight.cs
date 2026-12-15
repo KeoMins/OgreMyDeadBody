@@ -73,6 +73,7 @@ public class PlayerFlashlight : MonoBehaviour
         if (mouse != null && mouse.rightButton.wasPressedThisFrame)
         {
             flashlight.enabled = !flashlight.enabled;   // right-click toggles on/off
+            AudioManager.Play("FlashlightClick");
         }
     }
 

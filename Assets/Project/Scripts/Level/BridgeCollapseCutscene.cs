@@ -109,6 +109,7 @@ public class BridgeCollapseCutscene : MonoBehaviour
     IEnumerator BreakBridge()
     {
         foreach (Collider c in bridge.GetComponentsInChildren<Collider>()) c.enabled = false;
+        AudioManager.PlayAt("BridgeCollapse", BridgeCenter());
 
         Vector3 center = BridgeCenter();
         var pieces = new List<Renderer>(bridge.GetComponentsInChildren<Renderer>());
