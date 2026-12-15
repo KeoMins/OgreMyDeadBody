@@ -100,7 +100,7 @@ public class CoalTrailFire : MonoBehaviour
         if (fireBowl != null)
         {
             FireEffects.Spawn(firePrefab, fireBowl, bowlFireScale);
-            AudioManager.Play("FireBowlWhoomp");
+            AudioManager.Play("FireBowlWhoomp", 0.35f);
             Transform bowlLightObject = fireBowl.Find("FireLight");   // the switched-off light made with the room (not the flame prefab's own)
             Light bowlLight = bowlLightObject != null ? bowlLightObject.GetComponent<Light>() : null;
             if (bowlLight != null) StartCoroutine(FireEffects.FadeIn(bowlLight, bowlLightFadeSeconds));

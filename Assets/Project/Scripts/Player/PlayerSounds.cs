@@ -21,12 +21,12 @@ public class PlayerSounds : MonoBehaviour
     // this fires for healing too, so compare against last time to tell it was damage
     void HealthChanged(int current, int max)
     {
-        if (current < lastHealth) AudioManager.Play("PlayerHurt");
+        if (current < lastHealth) AudioManager.Play("PlayerHurt", 0.8f);
         lastHealth = current;
     }
 
     void Died()
     {
-        AudioManager.Play("PlayerDeath");
+        AudioManager.Play("PlayerDeath", 0.5f);
     }
 }

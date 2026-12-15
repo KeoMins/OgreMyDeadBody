@@ -44,7 +44,7 @@ public class MushroomHeal : MonoBehaviour
             if (held >= holdSeconds)
             {
                 playerHealth.Heal(healAmount);
-                AudioManager.Play("MushroomHeal");
+                AudioManager.Play("MushroomHeal", 0.45f);
                 target.gameObject.SetActive(false);   // the mushroom is gone
                 StopEating();
             }

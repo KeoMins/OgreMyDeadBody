@@ -73,7 +73,7 @@ public class PlayerSword : MonoBehaviour
     {
         swinging = true;
         lastSwingTime = Time.time;
-        AudioManager.Play("SwordSwing");
+        AudioManager.Play("SwordSwing", 0.7f);
 
         Quaternion swungRotation = restRotation * Quaternion.Euler(70f, 0f, 0f);   // chop forward and down
         float half = swingTime / 2f;
