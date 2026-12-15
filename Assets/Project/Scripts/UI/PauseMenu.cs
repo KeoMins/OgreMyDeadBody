@@ -44,7 +44,7 @@ public class PauseMenu : MonoBehaviour
     public void Resume()
     {
         // Start() calls Resume() to set the initial state, and that shouldn't make a noise
-        if (paused) AudioManager.Play("MenuClose");
+        if (paused) AudioManager.Play("MenuClose", 0.6f);
         paused = false;
         Paused = false;
         if (pausePanel != null) pausePanel.SetActive(false);
@@ -55,7 +55,7 @@ public class PauseMenu : MonoBehaviour
 
     public void QuitToMenu()
     {
-        AudioManager.Play("MenuClick");
+        AudioManager.Play("MenuClick", 0.8f);
         Paused = false;
         Time.timeScale = 1f;   // unfreeze or the menu loads frozen
         Cursor.lockState = CursorLockMode.None;

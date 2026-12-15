@@ -8,7 +8,7 @@ public class WinTrigger : MonoBehaviour
     public string title = "You've escaped the ogre's cave!";
     public float titleSize = 90f;
     public string hint = "Press Enter to return to the main menu";
-    public float hintSize = 32f;
+    public float hintSize = 44f;
 
     bool won;
 

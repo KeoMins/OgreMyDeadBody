@@ -247,7 +247,7 @@ public class MobAI : MonoBehaviour
     {
         attacking = true;
         if (animator != null) animator.SetTrigger("Attack");
-        AudioManager.PlayAt("SkeletonAttack", transform.position, 0.6f);
+        AudioManager.PlayAt("SkeletonAttack", transform.position, 0.4f);
 
         yield return new WaitForSeconds(attackHitDelay);
 
@@ -275,7 +275,7 @@ public class MobAI : MonoBehaviour
     {
         dead = true;
         StopAllCoroutines();
-        AudioManager.PlayAt("SkeletonDeath", transform.position);
+        AudioManager.PlayAt("SkeletonDeath", transform.position, 0.6f);
         if (agent.isOnNavMesh) agent.isStopped = true;
         if (animator != null) animator.SetTrigger("Die");
 

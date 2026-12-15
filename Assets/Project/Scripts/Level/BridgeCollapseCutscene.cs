@@ -30,7 +30,7 @@ public class BridgeCollapseCutscene : MonoBehaviour
     public string winTitle = "You've escaped the ogre's cave!";
     public float winTitleSize = 90f;     // text shrinks to fit if it is too wide for the screen
     public string winHint = "Press Enter to return to the main menu";
-    public float winHintSize = 32f;
+    public float winHintSize = 44f;
 
     [Header("Timing (seconds)")]
     public float travelSeconds = 1.5f;       // camera flight to the bridge and back
@@ -68,6 +68,7 @@ public class BridgeCollapseCutscene : MonoBehaviour
     {
         if (played || !other.CompareTag("Player")) return;
         played = true;
+        BrazierThrow.StopCrackle();   // the player has crossed the bridge: the brazier's crackle ends
         StartCoroutine(Run(other.transform));
     }
 
