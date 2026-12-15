@@ -29,6 +29,9 @@ public class MobAI : MonoBehaviour
     public float turnSpeed = 8f;        // how fast it turns to face the player
     public float corpseSeconds = 1.6f;    // how long the body stays after dying
 
+    [Header("Footsteps")]
+    public float stride = 1.6f;   // metres walked between footstep sounds
+
     [Header("Animator (optional)")]
     public RuntimeAnimatorController animatorController;   // assigned at runtime, so no prefab wiring is needed
     // Animator parameters used: Speed (float), Attack (trigger), Die (trigger)
@@ -43,6 +46,8 @@ public class MobAI : MonoBehaviour
     float lastAttackTime = -99f;
     bool attacking;
     bool dead = false;
+    float stepDistance;
+    int lastHealthValue;
 
     void Start()
     {
@@ -50,6 +55,8 @@ public class MobAI : MonoBehaviour
         agent.speed = walkSpeed;
         myHealth = GetComponent<Health>();
         myHealth.OnDeath.AddListener(Die);   // run Die() when this mob's health hits 0
+        lastHealthValue = myHealth.CurrentHealth;
+        myHealth.OnHealthChanged.AddListener(HurtSound);
 
         animator = GetComponentInChildren<Animator>();
         if (animator != null && animatorController != null) animator.runtimeAnimatorController = animatorController;
@@ -68,6 +75,15 @@ public class MobAI : MonoBehaviour
 
         if (animator != null)
             animator.SetFloat("Speed", agent.velocity.magnitude, 0.1f, Time.deltaTime);
+
+        // same idea as the player's footsteps: count distance covered, so the pace
+        // follows patrolling vs chasing without a separate timer
+        stepDistance += agent.velocity.magnitude * Time.deltaTime;
+        if (stepDistance >= stride)
+        {
+            stepDistance = 0f;
+            AudioManager.PlayAt("SkeletonFootstep", transform.position, 0.4f);
+        }
 
         // in the middle of a swing: stand still and keep facing the player
         if (attacking)
@@ -231,6 +247,7 @@ public class MobAI : MonoBehaviour
     {
         attacking = true;
         if (animator != null) animator.SetTrigger("Attack");
+        AudioManager.PlayAt("SkeletonAttack", transform.position, 0.6f);
 
         yield return new WaitForSeconds(attackHitDelay);
 
@@ -247,10 +264,18 @@ public class MobAI : MonoBehaviour
         attacking = false;
     }
 
+    // fires for healing too, and once more on the killing blow - Die() covers that one
+    void HurtSound(int current, int max)
+    {
+        if (current < lastHealthValue && current > 0) AudioManager.PlayAt("SkeletonHurt", transform.position);
+        lastHealthValue = current;
+    }
+
     void Die()
     {
         dead = true;
         StopAllCoroutines();
+        AudioManager.PlayAt("SkeletonDeath", transform.position);
         if (agent.isOnNavMesh) agent.isStopped = true;
         if (animator != null) animator.SetTrigger("Die");
 
