@@ -69,6 +69,7 @@ public class BrazierThrow : MonoBehaviour
     {
         busy = true;
         InteractPrompt.Hide(this);
+        AudioManager.Play("TorchThrow");
 
         GameObject torch = TorchPickup.Held;
         TorchPickup.Held = null;
@@ -90,6 +91,8 @@ public class BrazierThrow : MonoBehaviour
         // the brazier catches
         AudioManager.PlayAt("FireWhoosh", throwTarget.position);
         FireEffects.Spawn(firePrefab, throwTarget, brazierFireScale);
+        // the brazier burns for the rest of the fight, so this loop is never stopped
+        AudioManager.Loop("FireCrackle", throwTarget, 0.5f);
         if (brazierLight != null) StartCoroutine(FireEffects.FadeIn(brazierLight, lightFadeSeconds, brazierLightScale));
         onBrazierLit?.Invoke();
 

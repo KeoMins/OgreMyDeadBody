@@ -18,6 +18,7 @@ public class MushroomHeal : MonoBehaviour
 
     Transform target;   // the mushroom currently being eaten
     float held;
+    AudioSource chewLoop;   // runs while holding E, stopped by StopEating
 
     void Update()
     {
@@ -43,6 +44,7 @@ public class MushroomHeal : MonoBehaviour
             if (held >= holdSeconds)
             {
                 playerHealth.Heal(healAmount);
+                AudioManager.Play("MushroomHeal");
                 target.gameObject.SetActive(false);   // the mushroom is gone
                 StopEating();
             }
@@ -66,6 +68,8 @@ public class MushroomHeal : MonoBehaviour
             if (playerMovement != null) playerMovement.inputLocked = true;
             InteractPrompt.Hide(this);
             HoldProgressRing.SetProgress(this, 0f);
+            // null follow = 2D, since it's the player doing the chewing
+            chewLoop = AudioManager.Loop("MushroomEat", null, 0.7f);
         }
     }
 
@@ -115,6 +119,7 @@ public class MushroomHeal : MonoBehaviour
     {
         target = null;
         held = 0f;
+        if (chewLoop != null) { AudioManager.StopLoop(chewLoop); chewLoop = null; }
         if (playerMovement != null) playerMovement.inputLocked = false;
         HoldProgressRing.Hide(this);
         InteractPrompt.Hide(this);
