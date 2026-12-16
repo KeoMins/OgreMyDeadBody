@@ -81,16 +81,21 @@ public class FlashlightFailZone : MonoBehaviour
         {
             float progress = elapsed / flickerSeconds;
             beam.enabled = Random.value > Mathf.Lerp(0.1f, 0.85f, progress);   // more and more off as it dies
+            if(!beam.enabled) AudioManager.Play("FlashlightFlicker", 0.5f);
             float wait = Random.Range(shortestBlink, longestBlink);
             yield return new WaitForSeconds(wait);
             elapsed += wait;
         }
         beam.enabled = false;
+        AudioManager.Play("FlashlightDie");
 
         yield return new WaitForSeconds(pauseAfterDeath);
         Drop(fl);
         if (leaveFaintGlow) AddGlow();
         onFlashlightDied?.Invoke();
+
+        yield return new WaitForSeconds(0.35f); // time to hit the floor
+        AudioManager.Play("FlashlightDrop", 0.7f);
     }
 
     void Drop(PlayerFlashlight fl)
