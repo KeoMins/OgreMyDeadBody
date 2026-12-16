@@ -16,7 +16,7 @@ public static class SceneAudio
         else
             AudioManager.StopMusic();
 
-        foreach (var button in Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (var button in Object.FindObjectsByType<Button>(FindObjectsInactive.Include))
             if (button.GetComponent<HoverSound>() == null) button.gameObject.AddComponent<HoverSound>();
     }
 }
