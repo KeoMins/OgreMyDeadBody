@@ -15,6 +15,7 @@ public class MainMenu : MonoBehaviour
 
     public void PlayGame()
     {
+        AudioManager.Play("MenuClick", 0.8f);
         SceneManager.LoadScene(firstLevelScene);
     }
 

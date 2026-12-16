@@ -65,10 +65,21 @@ public class BrazierThrow : MonoBehaviour
         if (kb != null && kb.eKey.wasPressedThisFrame) StartCoroutine(Throw());
     }
 
+    static AudioSource crackle;   // the brazier's fire loop
+
+    // called by BridgeCollapseCutscene when the player crosses the bridge: the fire is left behind
+    public static void StopCrackle()
+    {
+        if (crackle == null) return;
+        AudioManager.StopLoop(crackle, 1f);
+        crackle = null;
+    }
+
     IEnumerator Throw()
     {
         busy = true;
         InteractPrompt.Hide(this);
+        AudioManager.Play("TorchThrow", 0.35f);
 
         GameObject torch = TorchPickup.Held;
         TorchPickup.Held = null;
@@ -90,6 +101,9 @@ public class BrazierThrow : MonoBehaviour
         // the brazier catches
         AudioManager.PlayAt("FireWhoosh", throwTarget.position);
         FireEffects.Spawn(firePrefab, throwTarget, brazierFireScale);
+        // heard only near the brazier; stopped for good once the player crosses the bridge (StopCrackle)
+        crackle = AudioManager.Loop("FireCrackle", throwTarget, 0.3f);
+        if (crackle != null) { crackle.minDistance = 1.5f; crackle.maxDistance = 12f; }
         if (brazierLight != null) StartCoroutine(FireEffects.FadeIn(brazierLight, lightFadeSeconds, brazierLightScale));
         onBrazierLit?.Invoke();
 

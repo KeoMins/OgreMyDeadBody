@@ -224,6 +224,7 @@ public class BossFight : MonoBehaviour
         Transform bridge = root.Find("ExitBridge");
         if (bridge != null)
         {
+            AudioManager.PlayAt("ExitBridgeRaise", bridge.position, 0.9f);
             Quaternion from = bridge.localRotation;
             for (float t = 0f; t < bridgeSwingSeconds; t += Time.deltaTime)
             {

@@ -73,6 +73,7 @@ public class PlayerSword : MonoBehaviour
     {
         swinging = true;
         lastSwingTime = Time.time;
+        AudioManager.Play("SwordSwing", 0.7f);
 
         Quaternion swungRotation = restRotation * Quaternion.Euler(70f, 0f, 0f);   // chop forward and down
         float half = swingTime / 2f;
@@ -105,6 +106,7 @@ public class PlayerSword : MonoBehaviour
         // an enemy can have more than one collider, so only hit each Health once per swing
         HashSet<Health> alreadyHit = new HashSet<Health>();
         bool hitKneelingOgre = false;
+        string hitSound = null;   // which impact sound to play, set by whatever we actually hit
 
         foreach (Collider hit in hits)
         {
@@ -114,6 +116,7 @@ public class PlayerSword : MonoBehaviour
             {
                 if (hitKneelingOgre) continue;
                 hitKneelingOgre = true;
+                hitSound = "SwordHitOgre";
                 ogre.eye.TakeDamage(damage);
                 Debug.Log("Hit " + ogre.name + " for " + damage + " while kneeling");
                 continue;
@@ -123,9 +126,13 @@ public class PlayerSword : MonoBehaviour
             if (target == null || target == myHealth || alreadyHit.Contains(target)) continue;
 
             alreadyHit.Add(target);
+            // 'ogre' was looked up above - non-null means this collider belongs to the ogre
+            hitSound = ogre != null ? "SwordHitOgre" : "SwordHit";
             target.TakeDamage(damage);
             Debug.Log("Hit " + target.name + " for " + damage + ". Health left: " + target.CurrentHealth);
         }
+        // one sound per swing, however many colliders the swing caught
+        if (hitSound != null) AudioManager.PlayAt(hitSound, hitPoint);
     }
 
     // draws the hit area in the Scene view when Player is selected
