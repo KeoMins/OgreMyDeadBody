@@ -167,6 +167,9 @@ public class GameManager : MonoBehaviour
     IEnumerator LoadRoutine(string sceneName, Action whileBlack)
     {
         Loading = true;
+
+        if(whileBlack == null) AudioManager.Play("Transition", 0.7f);
+
         if (fadeImage != null) fadeImage.raycastTarget = true;   // block clicks while fading
 
         yield return Fade(0f, 1f);   // the world stays frozen if we came from a pause or death
